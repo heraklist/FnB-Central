@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, memo } from 'react';
 import { useEvents } from '../../hooks/useEvents';
 import { useRecipes } from '../../hooks/useRecipes';
 import { useIngredients } from '../../hooks/useIngredients';
@@ -784,4 +784,4 @@ function EventsTab() {
   );
 }
 
-export default EventsTab;
+export default memo(EventsTab);

@@ -1,20 +1,37 @@
-import { useState } from 'react';
+import { useState, lazy, Suspense, useCallback, useMemo } from 'react';
 import { useIngredients } from './hooks/useIngredients';
 import { useRecipes } from './hooks/useRecipes';
 import { useSettings } from './hooks/useSettings';
 import { useEvents } from './hooks/useEvents';
 import { MODE_LABELS } from './types';
 import { ToastProvider } from './components/Toast';
-import {
-  IngredientsTab,
-  RecipesTab,
-  EventsTab,
-  ReportsTab,
-  SettingsTab,
-} from './components/tabs';
 import './App.css';
 
+// Lazy load tab components for better initial load performance
+const IngredientsTab = lazy(() => import('./components/tabs/IngredientsTab'));
+const RecipesTab = lazy(() => import('./components/tabs/RecipesTab'));
+const EventsTab = lazy(() => import('./components/tabs/EventsTab'));
+const ReportsTab = lazy(() => import('./components/tabs/ReportsTab'));
+const SettingsTab = lazy(() => import('./components/tabs/SettingsTab'));
+
+// Loading spinner component
+const TabLoader = () => (
+  <div className="tab-loader">
+    <div className="spinner"></div>
+    <p>Φόρτωση...</p>
+  </div>
+);
+
 type Tab = 'recipes' | 'events' | 'ingredients' | 'reports' | 'settings';
+
+// Tab titles mapping for header
+const TAB_TITLES: Record<Tab, string> = {
+  recipes: '📖 Συνταγές',
+  events: '🎪 Events',
+  ingredients: '📦 Υλικά',
+  reports: '📊 Αναφορές',
+  settings: '⚙️ Ρυθμίσεις',
+};
 
 function App() {
   const [activeTab, setActiveTab] = useState<Tab>('recipes');
@@ -23,7 +40,20 @@ function App() {
   const { settings } = useSettings();
   const { events } = useEvents();
 
-  const currentMode = settings?.mode || 'restaurant';
+  // Memoize mode to prevent unnecessary re-renders
+  const currentMode = useMemo(() => settings?.mode || 'restaurant', [settings?.mode]);
+
+  // Memoize counts to prevent re-renders when data content changes but not length
+  const counts = useMemo(() => ({
+    recipes: recipes.length,
+    events: events.length,
+    ingredients: ingredients.length,
+  }), [recipes.length, events.length, ingredients.length]);
+
+  // Stable tab change handlers with useCallback
+  const handleTabChange = useCallback((tab: Tab) => {
+    setActiveTab(tab);
+  }, []);
 
   return (
     <div className="app-container">
@@ -43,34 +73,34 @@ function App() {
         <nav className="sidebar-nav">
           <button 
             className={`nav-item ${activeTab === 'recipes' ? 'active' : ''}`}
-            onClick={() => setActiveTab('recipes')}
+            onClick={() => handleTabChange('recipes')}
           >
             <span className="nav-icon">📖</span>
             <span className="nav-label">Συνταγές</span>
-            <span className="nav-badge">{recipes.length}</span>
+            <span className="nav-badge">{counts.recipes}</span>
           </button>
 
           <button 
             className={`nav-item ${activeTab === 'events' ? 'active' : ''}`}
-            onClick={() => setActiveTab('events')}
+            onClick={() => handleTabChange('events')}
           >
             <span className="nav-icon">🎪</span>
             <span className="nav-label">Events</span>
-            <span className="nav-badge">{events.length}</span>
+            <span className="nav-badge">{counts.events}</span>
           </button>
           
           <button 
             className={`nav-item ${activeTab === 'ingredients' ? 'active' : ''}`}
-            onClick={() => setActiveTab('ingredients')}
+            onClick={() => handleTabChange('ingredients')}
           >
             <span className="nav-icon">📦</span>
             <span className="nav-label">Υλικά</span>
-            <span className="nav-badge">{ingredients.length}</span>
+            <span className="nav-badge">{counts.ingredients}</span>
           </button>
           
           <button 
             className={`nav-item ${activeTab === 'reports' ? 'active' : ''}`}
-            onClick={() => setActiveTab('reports')}
+            onClick={() => handleTabChange('reports')}
           >
             <span className="nav-icon">📊</span>
             <span className="nav-label">Αναφορές</span>
@@ -78,7 +108,7 @@ function App() {
           
           <button 
             className={`nav-item ${activeTab === 'settings' ? 'active' : ''}`}
-            onClick={() => setActiveTab('settings')}
+            onClick={() => handleTabChange('settings')}
           >
             <span className="nav-icon">⚙️</span>
             <span className="nav-label">Ρυθμίσεις</span>
@@ -93,21 +123,17 @@ function App() {
       {/* Main Content */}
       <main className="main-content">
         <header className="content-header">
-          <h2>
-            {activeTab === 'recipes' && '📖 Συνταγές'}
-            {activeTab === 'events' && '🎪 Events'}
-            {activeTab === 'ingredients' && '📦 Υλικά'}
-            {activeTab === 'reports' && '📊 Αναφορές'}
-            {activeTab === 'settings' && '⚙️ Ρυθμίσεις'}
-          </h2>
+          <h2>{TAB_TITLES[activeTab]}</h2>
         </header>
 
         <div className="content-body">
-          {activeTab === 'ingredients' && <IngredientsTab />}
-          {activeTab === 'events' && <EventsTab />}
-          {activeTab === 'reports' && <ReportsTab />}
-          {activeTab === 'recipes' && <RecipesTab />}
-          {activeTab === 'settings' && <SettingsTab />}
+          <Suspense fallback={<TabLoader />}>
+            {activeTab === 'ingredients' && <IngredientsTab />}
+            {activeTab === 'events' && <EventsTab />}
+            {activeTab === 'reports' && <ReportsTab />}
+            {activeTab === 'recipes' && <RecipesTab />}
+            {activeTab === 'settings' && <SettingsTab />}
+          </Suspense>
         </div>
       </main>
     </div>

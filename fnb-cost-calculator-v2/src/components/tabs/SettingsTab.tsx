@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, memo } from 'react';
 import { useSettings } from '../../hooks/useSettings';
 import { useIngredients } from '../../hooks/useIngredients';
 import { useRecipes } from '../../hooks/useRecipes';
@@ -545,4 +545,4 @@ function SettingsTab() {
   );
 }
 
-export default SettingsTab;
+export default memo(SettingsTab);

@@ -36,7 +36,6 @@ const createRecipe = (overrides: Partial<Recipe> = {}): Recipe => ({
   category: 'Κυρίως',
   servings: 4,
   prep_time_minutes: 60,
-  instructions: '',
   notes: '',
   created_at: '2024-01-01',
   updated_at: '2024-01-01',
@@ -45,7 +44,6 @@ const createRecipe = (overrides: Partial<Recipe> = {}): Recipe => ({
 });
 
 const createSettings = (overrides: Partial<Settings> = {}): Settings => ({
-  id: 1,
   mode: 'restaurant',
   labour_cost_per_hour: 15,
   overhead_monthly: 3000,
@@ -58,6 +56,7 @@ const createSettings = (overrides: Partial<Settings> = {}): Settings => ({
   staff_daily_rate: 80,
   staff_rate_type: 'hourly',
   transport_cost_per_km: 0.5,
+  equipment_rental_default: 0,
   disposables_per_person: 2,
   catering_markup_percent: 50,
   // Private Chef
@@ -75,8 +74,6 @@ const createSettings = (overrides: Partial<Settings> = {}): Settings => ({
   company_address: '',
   company_vat_number: '',
   fixed_costs_json: null,
-  created_at: '2024-01-01',
-  updated_at: '2024-01-01',
   ...overrides,
 });
 
@@ -87,11 +84,10 @@ const createEvent = (overrides: Partial<Event> = {}): Event => ({
   client_email: '',
   client_phone: '',
   event_date: '2024-06-15',
-  event_time: '18:00',
-  location: '',
+  event_location: '',
   guests: 50,
   status: 'draft',
-  pricing_mode: 'fixed_menu',
+  pricing_mode: 'per_person',
   notes: '',
   staff_count: 3,
   staff_hours: 8,
@@ -447,7 +443,7 @@ describe('calculateEventTotals', () => {
     const recipes = [createRecipe({ id: 1, servings: 1 })];
     const event = createEvent({
       guests: 10,
-      pricing_mode: 'fixed_menu',
+      pricing_mode: 'per_event',
       recipes: [
         {
           recipe_id: 1,
