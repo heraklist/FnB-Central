@@ -34,6 +34,10 @@ pub fn init_database(app: &AppHandle) -> Result<Connection> {
     conn.execute_batch(include_str!("../../migrations/004_price_history.sql"))
         .map_err(|e| format!("Failed to run price history migration: {}", e)).ok();
 
+    // Run 005_indexes migration
+    conn.execute_batch(include_str!("../../migrations/005_indexes.sql"))
+        .map_err(|e| format!("Failed to run indexes migration: {}", e)).ok();
+
     // Check and add new columns
     let columns_to_add = vec![
         ("mode", "TEXT DEFAULT 'restaurant'"),

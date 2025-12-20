@@ -668,6 +668,17 @@ function RecipesTab() {
   const calculateCosts = (recipe: Recipe) => {
     if (!settings) return null;
     
+    // DIVISION BY ZERO GUARDS
+    if (recipe.servings <= 0) {
+      console.warn('Recipe servings must be > 0');
+      return null;
+    }
+    
+    if (settings.mode === 'restaurant' && settings.portions_per_month <= 0) {
+      console.warn('portions_per_month must be > 0 in restaurant mode');
+      return null;
+    }
+    
     const foodCost = calculateFoodCost(recipe);
     const foodCostPerServing = foodCost / recipe.servings;
     const mode = settings.mode;

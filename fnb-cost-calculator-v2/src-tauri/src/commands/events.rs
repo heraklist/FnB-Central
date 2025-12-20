@@ -135,9 +135,12 @@ pub fn get_event(state: State<DbState>, event_id: i64) -> Result<Event, String> 
 
 #[tauri::command]
 pub fn create_event(state: State<DbState>, event: Event) -> Result<i64, String> {
-    let conn = state.0.lock().map_err(|e| e.to_string())?;
+    let mut conn = state.0.lock().map_err(|e| e.to_string())?;
     
-    conn.execute(
+    // Start transaction for atomicity
+    let tx = conn.transaction().map_err(|e| e.to_string())?;
+    
+    tx.execute(
         "INSERT INTO events (name, client_name, client_email, client_phone, event_date, event_location,
                             guests, pricing_mode, staff_count, staff_hours, include_staff_in_price,
                             transport_km, equipment_cost, equipment_notes, notes, status)
@@ -150,26 +153,32 @@ pub fn create_event(state: State<DbState>, event: Event) -> Result<i64, String> 
         ]
     ).map_err(|e| format!("Failed to create event: {}", e))?;
     
-    let event_id = conn.last_insert_rowid();
+    let event_id = tx.last_insert_rowid();
     
     // Insert recipes
     for recipe in &event.recipes {
-        conn.execute(
+        tx.execute(
             "INSERT INTO event_recipes (event_id, recipe_id, servings, price_override)
              VALUES (?1, ?2, ?3, ?4)",
             params![event_id, recipe.recipe_id, recipe.servings, recipe.price_override]
-        ).ok();
+        ).map_err(|e| format!("Failed to add recipe: {}", e))?;
     }
+    
+    // Commit transaction
+    tx.commit().map_err(|e| e.to_string())?;
     
     Ok(event_id)
 }
 
 #[tauri::command]
 pub fn update_event(state: State<DbState>, event: Event) -> Result<(), String> {
-    let conn = state.0.lock().map_err(|e| e.to_string())?;
+    let mut conn = state.0.lock().map_err(|e| e.to_string())?;
     let event_id = event.id.ok_or("Event ID required")?;
     
-    conn.execute(
+    // Start transaction for atomicity
+    let tx = conn.transaction().map_err(|e| e.to_string())?;
+    
+    tx.execute(
         "UPDATE events SET name=?1, client_name=?2, client_email=?3, client_phone=?4,
                           event_date=?5, event_location=?6, guests=?7, pricing_mode=?8,
                           staff_count=?9, staff_hours=?10, include_staff_in_price=?11,
@@ -186,15 +195,19 @@ pub fn update_event(state: State<DbState>, event: Event) -> Result<(), String> {
     ).map_err(|e| e.to_string())?;
     
     // Update recipes - delete and re-insert
-    conn.execute("DELETE FROM event_recipes WHERE event_id = ?1", [event_id]).ok();
+    tx.execute("DELETE FROM event_recipes WHERE event_id = ?1", [event_id])
+        .map_err(|e| e.to_string())?;
     
     for recipe in &event.recipes {
-        conn.execute(
+        tx.execute(
             "INSERT INTO event_recipes (event_id, recipe_id, servings, price_override)
              VALUES (?1, ?2, ?3, ?4)",
             params![event_id, recipe.recipe_id, recipe.servings, recipe.price_override]
-        ).ok();
+        ).map_err(|e| format!("Failed to add recipe: {}", e))?;
     }
+    
+    // Commit transaction
+    tx.commit().map_err(|e| e.to_string())?;
     
     Ok(())
 }

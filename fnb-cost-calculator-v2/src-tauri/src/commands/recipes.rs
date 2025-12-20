@@ -105,9 +105,12 @@ pub fn get_recipe(state: State<DbState>, id: i64) -> Result<Recipe, String> {
 
 #[tauri::command]
 pub fn create_recipe(state: State<DbState>, recipe: Recipe) -> Result<i64, String> {
-    let conn = state.0.lock().map_err(|e| e.to_string())?;
+    let mut conn = state.0.lock().map_err(|e| e.to_string())?;
     
-    conn.execute(
+    // Start transaction for atomicity
+    let tx = conn.transaction().map_err(|e| e.to_string())?;
+    
+    tx.execute(
         "INSERT INTO recipes (name, category, servings, prep_time_minutes, notes) 
          VALUES (?1, ?2, ?3, ?4, ?5)",
         params![
@@ -126,11 +129,11 @@ pub fn create_recipe(state: State<DbState>, recipe: Recipe) -> Result<i64, Strin
         }
     })?;
     
-    let recipe_id = conn.last_insert_rowid();
+    let recipe_id = tx.last_insert_rowid();
     
     // Insert ingredients
     for ing in &recipe.ingredients {
-        conn.execute(
+        tx.execute(
             "INSERT INTO recipe_ingredients (recipe_id, ingredient_id, quantity, unit) 
              VALUES (?1, ?2, ?3, ?4)",
             params![recipe_id, ing.ingredient_id, ing.quantity, ing.unit],
@@ -138,15 +141,21 @@ pub fn create_recipe(state: State<DbState>, recipe: Recipe) -> Result<i64, Strin
         .map_err(|e| format!("Σφάλμα προσθήκης υλικού: {}", e))?;
     }
     
+    // Commit transaction
+    tx.commit().map_err(|e| e.to_string())?;
+    
     Ok(recipe_id)
 }
 
 #[tauri::command]
 pub fn update_recipe(state: State<DbState>, recipe: Recipe) -> Result<(), String> {
-    let conn = state.0.lock().map_err(|e| e.to_string())?;
+    let mut conn = state.0.lock().map_err(|e| e.to_string())?;
     let id = recipe.id.ok_or("Λείπει το ID της συνταγής")?;
     
-    conn.execute(
+    // Start transaction for atomicity
+    let tx = conn.transaction().map_err(|e| e.to_string())?;
+    
+    tx.execute(
         "UPDATE recipes 
          SET name = ?1, category = ?2, servings = ?3, prep_time_minutes = ?4, notes = ?5
          WHERE id = ?6",
@@ -162,17 +171,20 @@ pub fn update_recipe(state: State<DbState>, recipe: Recipe) -> Result<(), String
     .map_err(|e| format!("Σφάλμα ενημέρωσης: {}", e))?;
     
     // Delete old ingredients and insert new
-    conn.execute("DELETE FROM recipe_ingredients WHERE recipe_id = ?1", params![id])
+    tx.execute("DELETE FROM recipe_ingredients WHERE recipe_id = ?1", params![id])
         .map_err(|e| e.to_string())?;
     
     for ing in &recipe.ingredients {
-        conn.execute(
+        tx.execute(
             "INSERT INTO recipe_ingredients (recipe_id, ingredient_id, quantity, unit) 
              VALUES (?1, ?2, ?3, ?4)",
             params![id, ing.ingredient_id, ing.quantity, ing.unit],
         )
         .map_err(|e| format!("Σφάλμα προσθήκης υλικού: {}", e))?;
     }
+    
+    // Commit transaction
+    tx.commit().map_err(|e| e.to_string())?;
     
     Ok(())
 }
