@@ -5,7 +5,7 @@ import { useSettings } from '../../hooks/useSettings';
 import { useToast } from '../Toast';
 import type { Recipe, RecipeIngredient } from '../../types';
 import { RECIPE_CATEGORIES, UNITS } from '../../types';
-import { parseFixedCosts, calculateMonthlyFixedCosts } from '../../lib/fixedCosts';
+import { calculateRecipeCosts } from '../../lib/costCalculations';
 
 function RecipesTab() {
   const { recipes, loading, error, createRecipe, updateRecipe, deleteRecipe, refresh } = useRecipes();
@@ -171,125 +171,9 @@ function RecipesTab() {
     setNewServings(recipe.servings);
   };
 
-  // Calculate food cost (same for all modes)
-  const calculateFoodCost = (recipe: Recipe): number => {
-    let foodCost = 0;
-    for (const ri of recipe.ingredients) {
-      const ing = ingredients.find(i => i.id === ri.ingredient_id);
-      if (ing) {
-        let quantity = ri.quantity;
-        if (ing.unit === 'kg' && ri.unit === 'g') quantity = ri.quantity / 1000;
-        else if (ing.unit === 'g' && ri.unit === 'kg') quantity = ri.quantity * 1000;
-        else if (ing.unit === 'L' && ri.unit === 'ml') quantity = ri.quantity / 1000;
-        else if (ing.unit === 'ml' && ri.unit === 'L') quantity = ri.quantity * 1000;
-        foodCost += quantity * ing.price * (1 + ing.waste_percent / 100);
-      }
-    }
-    return foodCost;
-  };
-
-  // Mode-specific cost calculations
-  // Helper function to get monthly fixed costs
-  const getMonthlyFixedCosts = () => {
-    if (!settings || !settings.fixed_costs_json) return 0;
-    const fixedCosts = parseFixedCosts(settings.fixed_costs_json);
-    return calculateMonthlyFixedCosts(fixedCosts);
-  };
-
+  // Use shared cost calculations
   const calculateCosts = (recipe: Recipe) => {
-    if (!settings) return null;
-    
-    // DIVISION BY ZERO GUARDS
-    if (recipe.servings <= 0) {
-      console.warn('Recipe servings must be > 0');
-      return null;
-    }
-    
-    if (settings.mode === 'restaurant' && settings.portions_per_month <= 0) {
-      console.warn('portions_per_month must be > 0 in restaurant mode');
-      return null;
-    }
-    
-    const foodCost = calculateFoodCost(recipe);
-    const foodCostPerServing = foodCost / recipe.servings;
-    const mode = settings.mode;
-
-    if (mode === 'restaurant') {
-      const labourCost = (settings.labour_cost_per_hour * recipe.prep_time_minutes) / 60;
-      const monthlyFixed = getMonthlyFixedCosts();
-      const totalMonthlyOverhead = settings.overhead_monthly + monthlyFixed;
-      const overheadPerServing = totalMonthlyOverhead / settings.portions_per_month;
-      const overheadCost = overheadPerServing * recipe.servings;
-      const packagingCost = settings.packaging_per_portion * recipe.servings;
-      const totalCost = foodCost + labourCost + overheadCost + packagingCost;
-      const costPerServing = totalCost / recipe.servings;
-      const suggestedPrice = costPerServing / (settings.target_food_cost_percent / 100);
-      const priceWithVat = suggestedPrice * (1 + settings.vat_rate / 100);
-      
-      return {
-        mode: 'restaurant' as const,
-        foodCost,
-        foodCostPerServing,
-        labourCost,
-        overheadCost,
-        packagingCost,
-        totalCost,
-        costPerServing,
-        suggestedPrice,
-        priceWithVat,
-        monthlyFixed, // Include for reference
-      };
-    }
-    
-    if (mode === 'catering') {
-      const monthlyFixed = getMonthlyFixedCosts();
-      const disposablesCost = settings.disposables_per_person * recipe.servings;
-      const totalCost = foodCost + disposablesCost;
-      const costPerServing = totalCost / recipe.servings;
-      const suggestedPrice = costPerServing * (1 + settings.catering_markup_percent / 100);
-      const priceWithVat = suggestedPrice * (1 + settings.vat_rate / 100);
-      
-      return {
-        mode: 'catering' as const,
-        foodCost,
-        foodCostPerServing,
-        disposablesCost,
-        totalCost,
-        costPerServing,
-        suggestedPrice,
-        priceWithVat,
-        staffHourlyRate: settings.staff_hourly_rate,
-        transportPerKm: settings.transport_cost_per_km,
-        monthlyFixed,
-      };
-    }
-    
-    if (mode === 'private_chef') {
-      const monthlyFixed = getMonthlyFixedCosts();
-      const prepTimeHours = recipe.prep_time_minutes / 60;
-      const chefCostForRecipe = prepTimeHours * settings.chef_fee_per_hour;
-      const foodWithMarkup = foodCost * (1 + settings.food_markup_percent / 100);
-      const totalCost = foodWithMarkup + chefCostForRecipe;
-      const costPerServing = totalCost / recipe.servings;
-      const priceWithVat = costPerServing * (1 + settings.vat_rate / 100);
-      
-      return {
-        mode: 'private_chef' as const,
-        foodCost,
-        foodCostPerServing,
-        foodWithMarkup,
-        chefCostForRecipe,
-        prepTimeHours,
-        totalCost,
-        costPerServing,
-        priceWithVat,
-        chefFeePerHour: settings.chef_fee_per_hour,
-        assistantFeePerHour: settings.assistant_fee_per_hour,
-        monthlyFixed,
-      };
-    }
-    
-    return null;
+    return calculateRecipeCosts(recipe, ingredients, settings);
   };
 
   // Render cost breakdown based on mode

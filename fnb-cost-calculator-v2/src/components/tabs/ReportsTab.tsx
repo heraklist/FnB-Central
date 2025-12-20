@@ -4,6 +4,10 @@ import { useRecipes } from '../../hooks/useRecipes';
 import { useIngredients } from '../../hooks/useIngredients';
 import { useSettings } from '../../hooks/useSettings';
 import type { Event, Recipe } from '../../types';
+import {
+  getRecipePricing as sharedGetRecipePricing,
+  calculateEventTotals as sharedCalculateEventTotals,
+} from '../../lib/costCalculations';
 
 function ReportsTab() {
   const { events } = useEvents();
@@ -15,102 +19,13 @@ function ReportsTab() {
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
 
-  // Helper function to calculate food cost
-  const calculateFoodCost = (recipe: Recipe): number => {
-    let foodCost = 0;
-    for (const ri of recipe.ingredients) {
-      const ing = ingredients.find(i => i.id === ri.ingredient_id);
-      if (ing) {
-        let quantity = ri.quantity;
-        if (ing.unit === 'kg' && ri.unit === 'g') quantity = ri.quantity / 1000;
-        else if (ing.unit === 'g' && ri.unit === 'kg') quantity = ri.quantity * 1000;
-        else if (ing.unit === 'L' && ri.unit === 'ml') quantity = ri.quantity / 1000;
-        else if (ing.unit === 'ml' && ri.unit === 'L') quantity = ri.quantity * 1000;
-        foodCost += quantity * ing.price * (1 + ing.waste_percent / 100);
-      }
-    }
-    return foodCost;
-  };
-
+  // Use shared cost calculations
   const getRecipePricing = (recipe: Recipe) => {
-    if (!settings) return { pricePerServing: 0, costPerServing: 0 };
-
-    const foodCost = calculateFoodCost(recipe);
-    const foodCostPerServing = foodCost / recipe.servings;
-
-    if (settings.mode === 'restaurant') {
-      const labourCost = (settings.labour_cost_per_hour * recipe.prep_time_minutes) / 60;
-      const totalCost = foodCost + labourCost;
-      const costPerServing = totalCost / recipe.servings;
-      const suggestedPrice = costPerServing / (settings.target_food_cost_percent / 100);
-      const priceWithVat = suggestedPrice * (1 + settings.vat_rate / 100);
-      return { pricePerServing: priceWithVat, costPerServing };
-    }
-
-    if (settings.mode === 'catering') {
-      const disposablesCost = settings.disposables_per_person * recipe.servings;
-      const totalCost = foodCost + disposablesCost;
-      const costPerServing = totalCost / recipe.servings;
-      const suggestedPrice = costPerServing * (1 + settings.catering_markup_percent / 100);
-      const priceWithVat = suggestedPrice * (1 + settings.vat_rate / 100);
-      return { pricePerServing: priceWithVat, costPerServing };
-    }
-
-    if (settings.mode === 'private_chef') {
-      const prepTimeHours = recipe.prep_time_minutes / 60;
-      const chefCostForRecipe = prepTimeHours * settings.chef_fee_per_hour;
-      const foodWithMarkup = foodCost * (1 + settings.food_markup_percent / 100);
-      const totalCost = foodWithMarkup + chefCostForRecipe;
-      const costPerServing = totalCost / recipe.servings;
-      const priceWithVat = costPerServing * (1 + settings.vat_rate / 100);
-      return { pricePerServing: priceWithVat, costPerServing };
-    }
-
-    return { pricePerServing: foodCostPerServing, costPerServing: foodCostPerServing };
+    return sharedGetRecipePricing(recipe, ingredients, settings);
   };
 
   const calculateEventTotals = (event: Event) => {
-    let baseTotal = 0;
-    let perPersonFromRecipes = 0;
-    let costTotal = 0;
-
-    for (const er of event.recipes) {
-      const recipe = recipes.find(r => r.id === er.recipe_id);
-      if (!recipe) continue;
-      const pricing = getRecipePricing(recipe);
-      const pricePerServing = er.price_override ?? pricing.pricePerServing;
-      const servings = er.servings || 1;
-      const lineTotal = pricePerServing * servings;
-      baseTotal += lineTotal;
-      perPersonFromRecipes += pricePerServing;
-      costTotal += pricing.costPerServing * servings;
-    }
-
-    const guests = Math.max(event.guests || 1, 1);
-    const staffCost = !settings
-      ? 0
-      : settings.staff_rate_type === 'hourly'
-        ? event.staff_count * event.staff_hours * settings.staff_hourly_rate
-        : event.staff_count * settings.staff_daily_rate;
-    const transportCost = settings ? settings.transport_cost_per_km * event.transport_km : 0;
-    const equipmentCost = event.equipment_cost || 0;
-    const extras = (event.include_staff_in_price ? staffCost : 0) + transportCost + equipmentCost;
-
-    const total = (event.pricing_mode === 'per_person' ? perPersonFromRecipes * guests : baseTotal) + extras;
-    const perGuest = total / guests;
-    
-    const profitMargin = total > 0 ? ((total - costTotal - staffCost - transportCost - equipmentCost) / total) * 100 : 0;
-
-    return {
-      total,
-      perGuest,
-      staffCost,
-      transportCost,
-      equipmentCost,
-      baseTotal,
-      costTotal,
-      profitMargin,
-    };
+    return sharedCalculateEventTotals(event, recipes, ingredients, settings);
   };
 
   // Calculate statistics
