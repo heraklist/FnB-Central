@@ -1,0 +1,31 @@
+[package]
+name = "fnb-cost-calculator"
+version = "0.1.0"
+description = "F&B Cost Calculator - Υπολογισμός κόστους συνταγών"
+authors = ["Heraklis"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+tauri-plugin-shell = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.32", features = ["bundled"] }
+chrono = { version = "0.4", features = ["serde"] }
+printpdf = "0.7"
+tokio = { version = "1", features = ["full"] }
+base64 = "0.21"
+
+[profile.dev]
+debug = 0
+split-debuginfo = "off"
+
+[profile.release]
+strip = true
+lto = true
+
