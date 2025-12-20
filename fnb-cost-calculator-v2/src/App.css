@@ -1647,10 +1647,9 @@ tr:hover td {
   color: #e2e8f0;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
   pointer-events: auto;
-  cursor: pointer;
   animation: slideIn 0.3s ease;
-  min-width: 250px;
-  max-width: 400px;
+  min-width: 280px;
+  max-width: 450px;
 }
 
 @keyframes slideIn {
@@ -1684,6 +1683,11 @@ tr:hover td {
   border-left: 4px solid #63b3ed;
 }
 
+.toast-undo {
+  background: linear-gradient(135deg, #553c9a 0%, #44337a 100%);
+  border-left: 4px solid #9f7aea;
+}
+
 .toast-icon {
   font-size: 18px;
 }
@@ -1691,6 +1695,37 @@ tr:hover td {
 .toast-message {
   flex: 1;
   font-size: 14px;
+}
+
+.toast-undo-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+
+.toast-undo-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.toast-close-btn {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 4px;
+  line-height: 1;
+  transition: color 0.2s;
+}
+
+.toast-close-btn:hover {
+  color: #fff;
 }
 
 /* ============ CONFIRM DIALOG ============ */
@@ -2309,4 +2344,86 @@ tr:hover td {
   to {
     transform: rotate(360deg);
   }
+}
+
+/* ============ BACKUP REMINDER ============ */
+.backup-reminder {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #553c9a 0%, #44337a 100%);
+  border: 1px solid #805ad5;
+  border-radius: 12px;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  box-shadow: 0 4px 20px rgba(85, 60, 154, 0.4);
+  z-index: 1500;
+  animation: slideUp 0.3s ease;
+  max-width: 600px;
+  width: calc(100% - 40px);
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateX(-50%) translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+}
+
+.backup-reminder-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.backup-reminder-icon {
+  font-size: 24px;
+}
+
+.backup-reminder-message {
+  color: #e2e8f0;
+  font-size: 14px;
+}
+
+.backup-reminder-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.backup-reminder-btn {
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.backup-reminder-btn.backup {
+  background: #48bb78;
+  color: #fff;
+}
+
+.backup-reminder-btn.backup:hover {
+  background: #38a169;
+}
+
+.backup-reminder-btn.dismiss {
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+  padding: 8px 10px;
+}
+
+.backup-reminder-btn.dismiss:hover {
+  background: rgba(255, 255, 255, 0.2);
 }
