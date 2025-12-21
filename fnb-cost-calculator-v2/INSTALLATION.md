@@ -16,10 +16,20 @@ Two installer options are available:
    - `fnb-cost-calculator_0.1.0_x64-setup.exe` (NSIS - recommended)
    - OR `fnb-cost-calculator_0.1.0_x64_en-US.msi` (MSI)
 
-2. **Run as Administrator**
-   - Right-click the downloaded file
-   - Select "Run as administrator"
+2. **Run the Installer**
+   
+   You have two options:
+   
+   **Option A: Per-User Install (Recommended - No Admin Required)**
+   - Simply double-click the installer
+   - Default location: `C:\Users\[YourUsername]\AppData\Local\fnb-cost-calculator`
+   - No UAC prompts, no admin privileges needed
+   
+   **Option B: System-Wide Install (Requires Admin)**
+   - Right-click the downloaded file → "Run as administrator"
    - Click "Yes" when UAC prompts appear
+   - Default location: `C:\Program Files\fnb-cost-calculator`
+   - Available for all users on the PC
 
 3. **Handle Windows SmartScreen Warning** (if appears)
    
@@ -41,7 +51,9 @@ Two installer options are available:
 
 4. **Complete Installation**
    - Follow the installation wizard prompts
-   - Default location: `C:\Program Files\fnb-cost-calculator`
+   - Choose installation location (or keep default):
+     - Per-user: `C:\Users\[YourUsername]\AppData\Local\fnb-cost-calculator`
+     - System-wide: `C:\Program Files\fnb-cost-calculator`
    - Click "Install" and wait for completion
 
 5. **Launch the Application**
@@ -72,8 +84,10 @@ If your antivirus software flags the installer:
 **"Error opening file for writing"**
 - Close any running instances of the app (check Task Manager)
 - Uninstall previous version completely
-- Delete `C:\Program Files\fnb-cost-calculator` manually if it remains
-- Run installer as Administrator again
+- Delete the installation folder manually if it remains:
+  - Per-user: `C:\Users\[YourUsername]\AppData\Local\fnb-cost-calculator`
+  - System-wide: `C:\Program Files\fnb-cost-calculator`
+- Try per-user install (without admin) instead of system-wide
 
 **SmartScreen blocks installation**
 - See step 3 above for handling SmartScreen warnings
