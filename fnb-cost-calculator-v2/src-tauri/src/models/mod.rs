@@ -40,38 +40,38 @@ pub struct RecipeIngredient {
 pub struct Settings {
     // Mode
     pub mode: String,
-    
+
     // Common - VAT
     pub vat_rate: f64,
-    
+
     // Common - Fixed Costs (Πάγια Έξοδα) - θα αποθηκεύονται ως JSON string
     pub fixed_costs_json: Option<String>,
-    
+
     // Restaurant Mode
     pub labour_cost_per_hour: f64,
     pub overhead_monthly: f64,
     pub portions_per_month: i32,
     pub packaging_per_portion: f64,
     pub target_food_cost_percent: f64,
-    
+
     // Catering Mode
-    pub staff_rate_type: String,        // "hourly" or "daily"
+    pub staff_rate_type: String, // "hourly" or "daily"
     pub staff_hourly_rate: f64,
     pub staff_daily_rate: f64,
     pub transport_cost_per_km: f64,
     pub equipment_rental_default: f64,
     pub disposables_per_person: f64,
     pub catering_markup_percent: f64,
-    
+
     // Private Chef Mode
-    pub chef_rate_type: String,         // "hourly" or "daily"
+    pub chef_rate_type: String, // "hourly" or "daily"
     pub chef_fee_per_hour: f64,
     pub chef_daily_rate: f64,
-    pub assistant_rate_type: String,    // "hourly" or "daily"
+    pub assistant_rate_type: String, // "hourly" or "daily"
     pub assistant_fee_per_hour: f64,
     pub assistant_daily_rate: f64,
     pub food_markup_percent: f64,
-    
+
     // Company Info
     pub company_name: Option<String>,
     pub company_email: Option<String>,

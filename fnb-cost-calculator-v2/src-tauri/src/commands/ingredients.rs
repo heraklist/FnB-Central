@@ -7,14 +7,14 @@ use crate::models::Ingredient;
 #[tauri::command]
 pub fn get_ingredients(state: State<DbState>) -> Result<Vec<Ingredient>, String> {
     let conn = state.0.lock().map_err(|e| e.to_string())?;
-    
+
     let mut stmt = conn
         .prepare(
             "SELECT id, name, category, unit, price, supplier, waste_percent, notes, created_at, updated_at 
              FROM ingredients ORDER BY name COLLATE NOCASE"
         )
         .map_err(|e| e.to_string())?;
-    
+
     let ingredients = stmt
         .query_map([], |row| {
             Ok(Ingredient {
@@ -33,14 +33,14 @@ pub fn get_ingredients(state: State<DbState>) -> Result<Vec<Ingredient>, String>
         .map_err(|e| e.to_string())?
         .collect::<Result<Vec<_>, _>>()
         .map_err(|e| e.to_string())?;
-    
+
     Ok(ingredients)
 }
 
 #[tauri::command]
 pub fn get_ingredient(state: State<DbState>, id: i64) -> Result<Ingredient, String> {
     let conn = state.0.lock().map_err(|e| e.to_string())?;
-    
+
     conn.query_row(
         "SELECT id, name, category, unit, price, supplier, waste_percent, notes, created_at, updated_at 
          FROM ingredients WHERE id = ?1",
@@ -66,7 +66,7 @@ pub fn get_ingredient(state: State<DbState>, id: i64) -> Result<Ingredient, Stri
 #[tauri::command]
 pub fn create_ingredient(state: State<DbState>, ingredient: Ingredient) -> Result<i64, String> {
     let conn = state.0.lock().map_err(|e| e.to_string())?;
-    
+
     conn.execute(
         "INSERT INTO ingredients (name, category, unit, price, supplier, waste_percent, notes) 
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
@@ -87,7 +87,7 @@ pub fn create_ingredient(state: State<DbState>, ingredient: Ingredient) -> Resul
             format!("Σφάλμα δημιουργίας: {}", e)
         }
     })?;
-    
+
     Ok(conn.last_insert_rowid())
 }
 
@@ -95,13 +95,13 @@ pub fn create_ingredient(state: State<DbState>, ingredient: Ingredient) -> Resul
 pub fn update_ingredient(state: State<DbState>, ingredient: Ingredient) -> Result<(), String> {
     let conn = state.0.lock().map_err(|e| e.to_string())?;
     let id = ingredient.id.ok_or("Λείπει το ID του υλικού")?;
-    
+
     // Record price history if price changed
-    let old_price: f64 = conn.query_row(
-        "SELECT price FROM ingredients WHERE id = ?1",
-        [id],
-        |row| row.get(0)
-    ).unwrap_or(0.0);
+    let old_price: f64 = conn
+        .query_row("SELECT price FROM ingredients WHERE id = ?1", [id], |row| {
+            row.get(0)
+        })
+        .unwrap_or(0.0);
 
     let affected = conn
         .execute(
@@ -126,7 +126,7 @@ pub fn update_ingredient(state: State<DbState>, ingredient: Ingredient) -> Resul
                 format!("Σφάλμα ενημέρωσης: {}", e)
             }
         })?;
-    
+
     if affected == 0 {
         return Err("Το υλικό δεν βρέθηκε".to_string());
     }
@@ -138,14 +138,14 @@ pub fn update_ingredient(state: State<DbState>, ingredient: Ingredient) -> Resul
             params![id, ingredient.price, "Αυτόματη καταγραφή"]
         ).ok();
     }
-    
+
     Ok(())
 }
 
 #[tauri::command]
 pub fn delete_ingredient(state: State<DbState>, id: i64) -> Result<(), String> {
     let conn = state.0.lock().map_err(|e| e.to_string())?;
-    
+
     let affected = conn
         .execute("DELETE FROM ingredients WHERE id = ?1", params![id])
         .map_err(|e| {
@@ -155,20 +155,20 @@ pub fn delete_ingredient(state: State<DbState>, id: i64) -> Result<(), String> {
                 format!("Σφάλμα διαγραφής: {}", e)
             }
         })?;
-    
+
     if affected == 0 {
         return Err("Το υλικό δεν βρέθηκε".to_string());
     }
-    
+
     Ok(())
 }
 
 #[tauri::command]
 pub fn search_ingredients(state: State<DbState>, query: String) -> Result<Vec<Ingredient>, String> {
     let conn = state.0.lock().map_err(|e| e.to_string())?;
-    
+
     let search_pattern = format!("%{}%", query);
-    
+
     let mut stmt = conn
         .prepare(
             "SELECT id, name, category, unit, price, supplier, waste_percent, notes, created_at, updated_at 
@@ -177,7 +177,7 @@ pub fn search_ingredients(state: State<DbState>, query: String) -> Result<Vec<In
              ORDER BY name COLLATE NOCASE"
         )
         .map_err(|e| e.to_string())?;
-    
+
     let ingredients = stmt
         .query_map(params![search_pattern], |row| {
             Ok(Ingredient {
@@ -196,6 +196,6 @@ pub fn search_ingredients(state: State<DbState>, query: String) -> Result<Vec<In
         .map_err(|e| e.to_string())?
         .collect::<Result<Vec<_>, _>>()
         .map_err(|e| e.to_string())?;
-    
+
     Ok(ingredients)
 }

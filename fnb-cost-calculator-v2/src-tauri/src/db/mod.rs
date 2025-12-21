@@ -18,25 +18,27 @@ pub fn get_db_path(app: &AppHandle) -> PathBuf {
 pub fn init_database(app: &AppHandle) -> Result<Connection> {
     let db_path = get_db_path(app);
     let conn = Connection::open(&db_path)?;
-    
+
     // Enable foreign keys
     conn.execute_batch("PRAGMA foreign_keys = ON;")?;
-    
+
     // Run migrations
     let schema = include_str!("../../migrations/001_init.sql");
     conn.execute_batch(schema)?;
-    
+
     // Run events migration
     let events_sql = include_str!("../../migrations/003_events.sql");
     conn.execute_batch(events_sql).ok();
 
     // Run 004_price_history migration
     conn.execute_batch(include_str!("../../migrations/004_price_history.sql"))
-        .map_err(|e| format!("Failed to run price history migration: {}", e)).ok();
+        .map_err(|e| format!("Failed to run price history migration: {}", e))
+        .ok();
 
     // Run 005_indexes migration
     conn.execute_batch(include_str!("../../migrations/005_indexes.sql"))
-        .map_err(|e| format!("Failed to run indexes migration: {}", e)).ok();
+        .map_err(|e| format!("Failed to run indexes migration: {}", e))
+        .ok();
 
     // Check and add new columns
     let columns_to_add = vec![
@@ -63,7 +65,7 @@ pub fn init_database(app: &AppHandle) -> Result<Connection> {
         ("company_vat_number", "TEXT"),
         ("company_logo_path", "TEXT"),
     ];
-    
+
     for (col_name, col_def) in columns_to_add {
         let check_sql = format!("SELECT {} FROM settings LIMIT 1", col_name);
         if conn.prepare(&check_sql).is_err() {
@@ -71,6 +73,6 @@ pub fn init_database(app: &AppHandle) -> Result<Connection> {
             conn.execute(&alter_sql, []).ok();
         }
     }
-    
+
     Ok(conn)
 }

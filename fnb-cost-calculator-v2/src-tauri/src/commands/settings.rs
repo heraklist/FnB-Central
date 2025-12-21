@@ -7,7 +7,7 @@ use crate::models::Settings;
 #[tauri::command]
 pub fn get_settings(state: State<DbState>) -> Result<Settings, String> {
     let conn = state.0.lock().map_err(|e| e.to_string())?;
-    
+
     conn.query_row(
         "SELECT 
             COALESCE(mode, 'restaurant'),
@@ -79,7 +79,7 @@ pub fn get_settings(state: State<DbState>) -> Result<Settings, String> {
 #[tauri::command]
 pub fn update_settings(state: State<DbState>, settings: Settings) -> Result<(), String> {
     let conn = state.0.lock().map_err(|e| e.to_string())?;
-    
+
     conn.execute(
         "UPDATE settings SET 
             mode = ?1,
@@ -143,6 +143,6 @@ pub fn update_settings(state: State<DbState>, settings: Settings) -> Result<(), 
         ],
     )
     .map_err(|e| format!("Σφάλμα αποθήκευσης: {}", e))?;
-    
+
     Ok(())
 }

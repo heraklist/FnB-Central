@@ -13,8 +13,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .setup(|app| {
-            let conn = init_database(&app.handle())
-                .expect("Σφάλμα αρχικοποίησης βάσης δεδομένων");
+            let conn = init_database(app.handle()).expect("Σφάλμα αρχικοποίησης βάσης δεδομένων");
             app.manage(DbState(Mutex::new(conn)));
             Ok(())
         })
@@ -62,5 +61,3 @@ pub fn run() {
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
-
-
