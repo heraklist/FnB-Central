@@ -105,7 +105,25 @@ fnb-cost-calculator-v2/
 - [Rust](https://www.rust-lang.org/tools/install) (latest stable)
 - [Tauri CLI](https://tauri.app/v1/guides/getting-started/prerequisites)
 
-### Installation
+### Download & Install
+
+**For End Users:**
+
+Download the latest installer from [Releases](https://github.com/heraklist/FnB-Full-Cost-Calculator/releases):
+- **Windows**: `fnb-cost-calculator_x.x.x_x64-setup.exe` or `.msi`
+
+**Installation Steps:**
+1. Download the installer (`.exe` or `.msi`)
+2. Right-click → **Run as Administrator**
+3. If Windows SmartScreen appears:
+   - Click "More info" → "Run anyway"
+   - (The app is unsigned but safe — signing certificates are expensive!)
+4. Follow the installation wizard
+5. Launch from Start Menu or Desktop
+
+**Note**: The installer is not code-signed yet, so Windows Defender/SmartScreen may show warnings. This is normal for unsigned apps. You can safely proceed with "Run anyway".
+
+### Development Setup
 
 ```bash
 # Clone the repository
