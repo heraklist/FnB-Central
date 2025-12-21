@@ -1,12 +1,14 @@
 import { useState, memo } from 'react';
 import { useIngredients } from '../../hooks/useIngredients';
 import { useToast } from '../Toast';
+import useUndo from '../../hooks/useUndo';
 import type { Ingredient, PriceHistory, PriceStats } from '../../types';
 import { INGREDIENT_CATEGORIES, UNITS } from '../../types';
 
 function IngredientsTab() {
   const { ingredients, loading, error, createIngredient, updateIngredient, deleteIngredient, refresh } = useIngredients();
   const { showToast, showConfirm } = useToast();
+  const { recordDelete, recordUpdate } = useUndo();
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -93,6 +95,10 @@ function IngredientsTab() {
     e.preventDefault();
     try {
       if (editingId) {
+        const previousState = ingredients.find(i => i.id === editingId);
+        if (previousState) {
+          recordUpdate('ingredient', previousState, previousState.name);
+        }
         await updateIngredient({ ...formData, id: editingId } as Ingredient);
         showToast('Το υλικό ενημερώθηκε', 'success');
       } else {
@@ -106,8 +112,12 @@ function IngredientsTab() {
   };
 
   const handleDelete = async (id: number) => {
-    showConfirm('Διαγραφή υλικού;', async () => {
+    const ingredient = ingredients.find(i => i.id === id);
+    if (!ingredient) return;
+    
+    showConfirm(`Διαγραφή "${ingredient.name}";`, async () => {
       try {
+        recordDelete('ingredient', ingredient, ingredient.name);
         await deleteIngredient(id);
         showToast('Το υλικό διαγράφηκε', 'success');
       } catch (err) {

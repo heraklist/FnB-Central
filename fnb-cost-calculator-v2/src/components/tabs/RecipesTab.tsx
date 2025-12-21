@@ -3,6 +3,7 @@ import { useRecipes } from '../../hooks/useRecipes';
 import { useIngredients } from '../../hooks/useIngredients';
 import { useSettings } from '../../hooks/useSettings';
 import { useToast } from '../Toast';
+import useUndo from '../../hooks/useUndo';
 import type { Recipe, RecipeIngredient } from '../../types';
 import { RECIPE_CATEGORIES, UNITS } from '../../types';
 import { calculateRecipeCosts } from '../../lib/costCalculations';
@@ -12,6 +13,7 @@ function RecipesTab() {
   const { ingredients } = useIngredients();
   const { settings } = useSettings();
   const { showToast, showConfirm } = useToast();
+  const { recordDelete, recordUpdate } = useUndo();
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -115,6 +117,10 @@ function RecipesTab() {
     }
     try {
       if (editingId) {
+        const previousState = recipes.find(r => r.id === editingId);
+        if (previousState) {
+          recordUpdate('recipe', previousState, previousState.name);
+        }
         await updateRecipe({ ...formData, id: editingId } as Recipe);
         showToast('Η συνταγή ενημερώθηκε', 'success');
       } else {
@@ -128,8 +134,12 @@ function RecipesTab() {
   };
 
   const handleDelete = async (id: number) => {
-    showConfirm('Διαγραφή συνταγής;', async () => {
+    const recipe = recipes.find(r => r.id === id);
+    if (!recipe) return;
+    
+    showConfirm(`Διαγραφή "${recipe.name}";`, async () => {
       try {
+        recordDelete('recipe', recipe, recipe.name);
         await deleteRecipe(id);
         showToast('Η συνταγή διαγράφηκε', 'success');
       } catch (err) {

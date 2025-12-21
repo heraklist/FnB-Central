@@ -4,6 +4,7 @@ import { useRecipes } from '../../hooks/useRecipes';
 import { useIngredients } from '../../hooks/useIngredients';
 import { useSettings } from '../../hooks/useSettings';
 import { useToast } from '../Toast';
+import useUndo from '../../hooks/useUndo';
 import type { Event, EventRecipe, EventStatus, Recipe } from '../../types';
 import { EVENT_STATUS_LABELS, EVENT_STATUSES, EVENT_PRICING_MODES } from '../../types';
 import {
@@ -17,6 +18,7 @@ function EventsTab() {
   const { ingredients } = useIngredients();
   const { settings } = useSettings();
   const { showToast, showConfirm } = useToast();
+  const { recordDelete, recordUpdate } = useUndo();
 
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -195,6 +197,10 @@ function EventsTab() {
 
     try {
       if (editingId) {
+        const previousState = events.find(e => e.id === editingId);
+        if (previousState) {
+          recordUpdate('event', previousState, previousState.name);
+        }
         await updateEvent(payload);
         showToast('Το event ενημερώθηκε', 'success');
       } else {
@@ -208,8 +214,12 @@ function EventsTab() {
   };
 
   const handleDelete = (id: number) => {
-    showConfirm('Διαγραφή event;', async () => {
+    const event = events.find(e => e.id === id);
+    if (!event) return;
+    
+    showConfirm(`Διαγραφή "${event.name}";`, async () => {
       try {
+        recordDelete('event', event, event.name);
         await deleteEvent(id);
         showToast('Το event διαγράφηκε', 'success');
       } catch (err) {

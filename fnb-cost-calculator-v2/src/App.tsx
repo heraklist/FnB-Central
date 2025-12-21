@@ -5,6 +5,8 @@ import { useSettings } from './hooks/useSettings';
 import { useEvents } from './hooks/useEvents';
 import { MODE_LABELS } from './types';
 import { ToastProvider } from './components/Toast';
+import UndoToast from './components/shared/UndoToast';
+import useKeyboardShortcuts from './hooks/useKeyboardShortcuts';
 import './App.css';
 
 // Lazy load tab components for better initial load performance
@@ -39,6 +41,9 @@ function App() {
   const { recipes } = useRecipes();
   const { settings } = useSettings();
   const { events } = useEvents();
+
+  // Initialize keyboard shortcuts
+  useKeyboardShortcuts();
 
   // Memoize mode to prevent unnecessary re-renders
   const currentMode = useMemo(() => settings?.mode || 'restaurant', [settings?.mode]);
@@ -136,6 +141,9 @@ function App() {
           </Suspense>
         </div>
       </main>
+
+      {/* Undo Toast Notification */}
+      <UndoToast />
     </div>
   );
 }
