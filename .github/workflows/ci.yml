@@ -63,12 +63,14 @@ jobs:
         with:
             workspaces: FnB Central/src-tauri
 
+
       - name: Check Rust code
-        working-directory: fnb-cost-calculator-v2/src-tauri
+        working-directory: FnB Central/src-tauri
         run: cargo check --all-features
 
+
       - name: Run Clippy
-        working-directory: fnb-cost-calculator-v2/src-tauri
+        working-directory: FnB Central/src-tauri
         run: cargo clippy -- -D warnings
         continue-on-error: true
 
@@ -114,12 +116,14 @@ jobs:
         with:
             workspaces: FnB Central/src-tauri
 
+
       - name: Install frontend dependencies
-        working-directory: fnb-cost-calculator-v2
+        working-directory: FnB Central
         run: npm ci
 
+
       - name: Build frontend
-        working-directory: fnb-cost-calculator-v2
+        working-directory: FnB Central
         run: npm run build
 
       - name: Build Tauri app (dev check)
