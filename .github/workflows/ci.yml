@@ -28,15 +28,15 @@ jobs:
           cache-dependency-path: FnB Central/package-lock.json
 
       - name: Install dependencies
-        working-directory: fnb-cost-calculator-v2
+        working-directory: FnB Central
         run: npm ci
 
-        - name: Run Vitest tests
-          working-directory: FnB Central
-          run: npm test -- --run --reporter=verbose
+      - name: Run Vitest tests
+        working-directory: FnB Central
+        run: npm test -- --run --reporter=verbose
 
       - name: TypeScript type check
-        working-directory: fnb-cost-calculator-v2
+        working-directory: FnB Central
         run: npx tsc --noEmit
 
   # Rust Backend Check
@@ -73,7 +73,7 @@ jobs:
         continue-on-error: true
 
       - name: Check formatting
-          working-directory: FnB Central/src-tauri
+        working-directory: FnB Central/src-tauri
         run: cargo fmt --check
         continue-on-error: true
 
@@ -123,7 +123,7 @@ jobs:
         run: npm run build
 
       - name: Build Tauri app (dev check)
-          working-directory: FnB Central
+        working-directory: FnB Central
         run: npm run tauri build -- --debug
         env:
           TAURI_SIGNING_PRIVATE_KEY: ''
