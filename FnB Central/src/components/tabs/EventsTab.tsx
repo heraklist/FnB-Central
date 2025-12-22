@@ -345,7 +345,7 @@ function EventsTab() {
         <button className="btn-primary" onClick={() => { resetForm(); setShowForm(!showForm); }}>
           {showForm ? '✕ Κλείσιμο' : '+ Νέο Event'}
         </button>
-        <button className="btn-icon" onClick={refresh} title="Ανανέωση">🔄</button>
+        <button className="btn-secondary" onClick={refresh} title="Ανανέωση">🔄</button>
         
         <div className="view-toggle">
           <button 
@@ -393,7 +393,7 @@ function EventsTab() {
             className="search-input"
           />
           {searchQuery && (
-            <button className="clear-search" onClick={() => setSearchQuery('')}>✕</button>
+            <button className="btn-icon clear-search" onClick={() => setSearchQuery('')}>✕</button>
           )}
         </div>
         <select
@@ -601,7 +601,7 @@ function EventsTab() {
                 value={tempRecipe.price_override || ''}
                 onChange={(e) => setTempRecipe({ ...tempRecipe, price_override: e.target.value === '' ? null : parseFloat(e.target.value) || 0 })}
               />
-              <button type="button" onClick={addRecipeToEvent}>➕</button>
+              <button type="button" className="btn-icon" onClick={addRecipeToEvent}>➕</button>
             </div>
 
             {formData.recipes && formData.recipes.length > 0 && (
@@ -611,7 +611,7 @@ function EventsTab() {
                     <span>{recipes.find(r => r.id === er.recipe_id)?.name || 'Συνταγή'} - {er.servings} σερβ.</span>
                     <div className="event-recipe-meta">
                       <small>{er.price_override ? `${er.price_override.toFixed(2)} €/άτομο` : 'Αυτόματη τιμολόγηση'}</small>
-                      <button type="button" onClick={() => removeRecipeFromEvent(idx)}>✕</button>
+                      <button type="button" className="btn-icon" onClick={() => removeRecipeFromEvent(idx)}>✕</button>
                     </div>
                   </li>
                 ))}
@@ -620,9 +620,9 @@ function EventsTab() {
           </div>
 
           <div className="form-actions">
-            <button type="submit">{editingId ? '💾 Ενημέρωση' : '💾 Αποθήκευση'}</button>
+            <button type="submit" className="btn-primary">{editingId ? '💾 Ενημέρωση' : '💾 Αποθήκευση'}</button>
             {editingId && (
-              <button type="button" className="secondary" onClick={resetForm}>Ακύρωση</button>
+              <button type="button" className="btn-secondary" onClick={resetForm}>Ακύρωση</button>
             )}
           </div>
         </form>

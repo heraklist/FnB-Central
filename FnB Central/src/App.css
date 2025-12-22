@@ -1301,7 +1301,7 @@ tr:hover td {
   }
 }
 
-/* ===== MODE INDICATOR COLORS (v1.2.0) ===== */
+/* ===== MODE INDICATOR COLORS (v1.0.1) ===== */
 .mode-indicator.mode-restaurant {
   background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
   border-color: #2563eb;

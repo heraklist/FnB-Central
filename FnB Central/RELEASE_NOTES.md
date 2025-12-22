@@ -1,8 +1,8 @@
-# 🎉 FnB Full Cost Calculator v0.1.0 - Initial Release
+# 🎉 FnB Central v1.0.1
 
 ## 📋 Overview
 
-First stable release of the **FnB Full Cost Calculator** - a comprehensive desktop application for restaurants, catering businesses, and private chefs to accurately calculate recipe costs, manage events, and generate professional quotes.
+First stable release of the **FnB Central** - a comprehensive desktop application for restaurants, catering businesses, and private chefs to accurately calculate recipe costs, manage events, and generate professional quotes.
 
 Built with **Tauri 2**, **React 19**, and **TypeScript 5.8** for maximum performance and reliability.
 

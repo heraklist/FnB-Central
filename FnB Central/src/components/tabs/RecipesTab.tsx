@@ -271,10 +271,10 @@ function RecipesTab() {
   return (
     <>
       <div className="toolbar">
-        <button onClick={() => { resetForm(); setShowForm(!showForm); }}>
+        <button className="btn-primary" onClick={() => { resetForm(); setShowForm(!showForm); }}>
           {showForm ? '✕ Κλείσιμο' : '+ Νέα Συνταγή'}
         </button>
-        <button className="secondary" onClick={refresh}>🔄</button>
+        <button className="btn-secondary" onClick={refresh}>🔄</button>
       </div>
 
       {/* Search & Filter Bar */}
@@ -289,7 +289,7 @@ function RecipesTab() {
             className="search-input"
           />
           {searchQuery && (
-            <button className="clear-search" onClick={() => setSearchQuery('')}>✕</button>
+            <button className="btn-icon clear-search" onClick={() => setSearchQuery('')}>✕</button>
           )}
         </div>
         <select 
@@ -401,7 +401,7 @@ function RecipesTab() {
                 {formData.ingredients.map((ri, index) => (
                   <li key={index}>
                     <span>{ri.ingredient_name} - {ri.quantity} {ri.unit}</span>
-                    <button type="button" onClick={() => handleRemoveIngredient(index)}>✕</button>
+                    <button type="button" className="btn-icon" onClick={() => handleRemoveIngredient(index)}>✕</button>
                   </li>
                 ))}
               </ul>
@@ -409,9 +409,9 @@ function RecipesTab() {
           </div>
 
           <div className="form-actions">
-            <button type="submit">{editingId ? '💾 Ενημέρωση' : '💾 Αποθήκευση'}</button>
+            <button type="submit" className="btn-primary">{editingId ? '💾 Ενημέρωση' : '💾 Αποθήκευση'}</button>
             {editingId && (
-              <button type="button" className="secondary" onClick={resetForm}>Ακύρωση</button>
+              <button type="button" className="btn-secondary" onClick={resetForm}>Ακύρωση</button>
             )}
           </div>
         </form>

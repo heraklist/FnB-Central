@@ -1,4 +1,4 @@
-# 🍳 FnB Full Cost Calculator
+# 🍳 FnB Central
 
 A comprehensive **Food & Beverage cost calculation** desktop application built with Tauri 2, React 19, and TypeScript. Designed for restaurants, catering businesses, and private chefs to accurately calculate recipe costs, manage events, and generate professional quotes.
 
@@ -201,7 +201,7 @@ See [BACKUP_INSTRUCTIONS.md](docs/BACKUP_INSTRUCTIONS.md) for backup procedures.
 
 ## 🔄 Changelog
 
-### v1.2.0 (Current)
+### v1.0.1 (Current)
 - ✅ Component extraction (App.tsx refactored from 2907 → 125 lines)
 - ✅ DRY refactoring with shared cost calculations
 - ✅ Unit tests with Vitest (63 tests)

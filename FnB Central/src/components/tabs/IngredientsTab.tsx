@@ -129,10 +129,10 @@ function IngredientsTab() {
   return (
     <>
       <div className="toolbar">
-        <button onClick={() => { resetForm(); setShowForm(!showForm); }}>
+        <button className="btn-primary" onClick={() => { resetForm(); setShowForm(!showForm); }}>
           {showForm ? '✕ Κλείσιμο' : '+ Νέο Υλικό'}
         </button>
-        <button className="secondary" onClick={refresh}>🔄</button>
+        <button className="btn-secondary" onClick={refresh}>🔄</button>
       </div>
 
       {/* Search & Filter Bar */}
@@ -147,7 +147,7 @@ function IngredientsTab() {
             className="search-input"
           />
           {searchQuery && (
-            <button className="clear-search" onClick={() => setSearchQuery('')}>✕</button>
+            <button className="btn-icon clear-search" onClick={() => setSearchQuery('')}>✕</button>
           )}
         </div>
         <select 
@@ -247,9 +247,9 @@ function IngredientsTab() {
           </div>
 
           <div className="form-actions">
-            <button type="submit">{editingId ? '💾 Ενημέρωση' : '💾 Αποθήκευση'}</button>
+            <button type="submit" className="btn-primary">{editingId ? '💾 Ενημέρωση' : '💾 Αποθήκευση'}</button>
             {editingId && (
-              <button type="button" className="secondary" onClick={resetForm}>Ακύρωση</button>
+              <button type="button" className="btn-secondary" onClick={resetForm}>Ακύρωση</button>
             )}
           </div>
         </form>

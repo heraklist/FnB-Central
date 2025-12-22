@@ -121,7 +121,7 @@ function App() {
         </nav>
 
         <div className="sidebar-footer">
-          <div className="app-version">v1.2.0</div>
+          <div className="app-version">v1.0.1</div>
         </div>
       </aside>
 
