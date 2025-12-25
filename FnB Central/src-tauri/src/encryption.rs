@@ -1,9 +1,9 @@
 //! Database Encryption Key Management
-//! 
+//!
 //! Handles secure generation, storage, and retrieval of the database encryption key.
 
-use std::path::PathBuf;
 use std::fs;
+use std::path::PathBuf;
 
 /// Key length for SQLCipher (256-bit AES)
 const KEY_LENGTH: usize = 32;
@@ -22,7 +22,7 @@ impl KeyManager {
     /// Get or create the encryption key
     pub fn get_or_create_key(&self) -> Result<String, String> {
         let key_file = self.app_data_dir.join(".db_key");
-        
+
         if key_file.exists() {
             // Load existing key
             fs::read_to_string(&key_file)
@@ -31,17 +31,17 @@ impl KeyManager {
         } else {
             // Generate new key
             let key = self.generate_key();
-            
+
             // Ensure directory exists
             if let Some(parent) = key_file.parent() {
                 fs::create_dir_all(parent)
                     .map_err(|e| format!("Failed to create key directory: {}", e))?;
             }
-            
+
             // Save key
             fs::write(&key_file, &key)
                 .map_err(|e| format!("Failed to save encryption key: {}", e))?;
-            
+
             Ok(key)
         }
     }
@@ -54,9 +54,7 @@ impl KeyManager {
         let key_bytes: Vec<u8> = (0..KEY_LENGTH).map(|_| rng.gen()).collect();
 
         // Convert to hex string for SQLCipher
-        key_bytes.iter()
-            .map(|b| format!("{:02x}", b))
-            .collect()
+        key_bytes.iter().map(|b| format!("{:02x}", b)).collect()
     }
 
     /// Check if database is encrypted
@@ -64,7 +62,7 @@ impl KeyManager {
         if !db_path.exists() {
             return false;
         }
-        
+
         // Try to read first 16 bytes - SQLCipher encrypted DBs don't start with "SQLite format 3"
         if let Ok(bytes) = fs::read(db_path) {
             if bytes.len() >= 16 {
@@ -85,8 +83,7 @@ impl KeyManager {
     pub fn delete_key(&self) -> Result<(), String> {
         let key_file = self.key_file_path();
         if key_file.exists() {
-            fs::remove_file(&key_file)
-                .map_err(|e| format!("Failed to delete key: {}", e))?;
+            fs::remove_file(&key_file).map_err(|e| format!("Failed to delete key: {}", e))?;
         }
         Ok(())
     }
@@ -100,24 +97,26 @@ impl KeyManager {
     pub fn import_key(&self, key: &str) -> Result<(), String> {
         // Validate key format (should be 64 hex characters for 256-bit key)
         if key.len() != KEY_LENGTH * 2 {
-            return Err(format!("Invalid key length. Expected {} characters, got {}", 
-                KEY_LENGTH * 2, key.len()));
+            return Err(format!(
+                "Invalid key length. Expected {} characters, got {}",
+                KEY_LENGTH * 2,
+                key.len()
+            ));
         }
-        
+
         if !key.chars().all(|c| c.is_ascii_hexdigit()) {
             return Err("Key must contain only hexadecimal characters".to_string());
         }
-        
+
         let key_file = self.key_file_path();
-        
+
         if let Some(parent) = key_file.parent() {
             fs::create_dir_all(parent)
                 .map_err(|e| format!("Failed to create key directory: {}", e))?;
         }
-        
-        fs::write(&key_file, key)
-            .map_err(|e| format!("Failed to save imported key: {}", e))?;
-        
+
+        fs::write(&key_file, key).map_err(|e| format!("Failed to save imported key: {}", e))?;
+
         Ok(())
     }
 }
@@ -136,7 +135,7 @@ impl EncryptionStatus {
         let key_exists = key_manager.key_file_path().exists();
         let database_exists = db_path.exists();
         let is_encrypted = key_manager.is_database_encrypted(db_path);
-        
+
         Self {
             is_encrypted,
             key_exists,

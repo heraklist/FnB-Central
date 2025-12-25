@@ -18,7 +18,10 @@ pub fn run() {
             app.manage(DbState(Mutex::new(conn)));
 
             // Manage app data directory for encryption commands
-            let app_data_dir = app.path().app_data_dir().expect("Failed to get app data dir");
+            let app_data_dir = app
+                .path()
+                .app_data_dir()
+                .expect("Failed to get app data dir");
             app.manage(commands::encryption::AppDataDir(app_data_dir));
 
             Ok(())

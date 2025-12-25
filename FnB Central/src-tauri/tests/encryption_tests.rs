@@ -1,6 +1,6 @@
+use fnb_cost_calculator::encryption::KeyManager;
 use std::fs;
 use tempfile::tempdir;
-use fnb_cost_calculator::encryption::KeyManager;
 
 #[test]
 fn test_key_generation() {

@@ -19,7 +19,10 @@ pub fn get_db_path(app: &AppHandle) -> PathBuf {
 
 pub fn init_database(app: &AppHandle) -> Result<Connection, String> {
     let db_path = get_db_path(app);
-    let app_dir = db_path.parent().unwrap_or_else(|| std::path::Path::new(".")).to_path_buf();
+    let app_dir = db_path
+        .parent()
+        .unwrap_or_else(|| std::path::Path::new("."))
+        .to_path_buf();
     let key_manager = KeyManager::new(app_dir.clone());
     let key = key_manager.get_or_create_key()?;
     let encrypted = key_manager.is_database_encrypted(&db_path);
@@ -43,10 +46,13 @@ pub fn init_database(app: &AppHandle) -> Result<Connection, String> {
     }
 
     // Open encrypted DB
-    let conn = Connection::open_with_flags(&db_path, OpenFlags::SQLITE_OPEN_CREATE | OpenFlags::SQLITE_OPEN_READ_WRITE)
-        .map_err(|e| format!("Αποτυχία ανοίγματος βάσης: {}", e))?;
+    let conn = Connection::open_with_flags(
+        &db_path,
+        OpenFlags::SQLITE_OPEN_CREATE | OpenFlags::SQLITE_OPEN_READ_WRITE,
+    )
+    .map_err(|e| format!("Αποτυχία ανοίγματος βάσης: {}", e))?;
     // Set encryption key
-    conn.pragma_update(None, "key", &format!("x'{}'", key))
+    conn.pragma_update(None, "key", format!("x'{}'", key))
         .map_err(|e| format!("Αποτυχία ορισμού κλειδιού κρυπτογράφησης: {}", e))?;
     // Verify connection works
     conn.query_row("SELECT 1", [], |_| Ok(()))
@@ -70,10 +76,14 @@ fn migrate_to_encrypted(db_path: &PathBuf, key: &str) -> Result<(), String> {
         .map_err(|e| format!("Αποτυχία ανοίγματος αρχικής βάσης: {}", e))?;
     // Attach encrypted DB
     conn.execute(
-        &format!("ATTACH DATABASE '{}' AS encrypted KEY \"x'{}'\"", 
-            temp_encrypted_path.to_string_lossy(), key),
-        []
-    ).map_err(|e| format!("Αποτυχία σύνδεσης encrypted βάσης: {}", e))?;
+        &format!(
+            "ATTACH DATABASE '{}' AS encrypted KEY \"x'{}'\"",
+            temp_encrypted_path.to_string_lossy(),
+            key
+        ),
+        [],
+    )
+    .map_err(|e| format!("Αποτυχία σύνδεσης encrypted βάσης: {}", e))?;
     // Export schema/data
     conn.query_row("SELECT sqlcipher_export('encrypted')", [], |_| Ok(()))
         .map_err(|e| format!("Αποτυχία export στη νέα encrypted βάση: {}", e))?;
@@ -84,7 +94,10 @@ fn migrate_to_encrypted(db_path: &PathBuf, key: &str) -> Result<(), String> {
     // Replace original with encrypted
     fs::rename(&temp_encrypted_path, db_path)
         .map_err(|e| format!("Αποτυχία αντικατάστασης αρχικής βάσης: {}", e))?;
-    println!("✅ Migration ολοκληρώθηκε. Backup: {}", backup_path.display());
+    println!(
+        "✅ Migration ολοκληρώθηκε. Backup: {}",
+        backup_path.display()
+    );
     Ok(())
 }
 
@@ -92,9 +105,12 @@ fn run_migrations(conn: &Connection) -> Result<(), String> {
     conn.execute_batch(include_str!("../../migrations/001_init.sql"))
         .map_err(|e| format!("Failed to run init migration: {}", e))?;
 
-    conn.execute_batch(include_str!("../../migrations/003_events.sql")).ok();
-    conn.execute_batch(include_str!("../../migrations/004_price_history.sql")).ok();
-    conn.execute_batch(include_str!("../../migrations/005_indexes.sql")).ok();
+    conn.execute_batch(include_str!("../../migrations/003_events.sql"))
+        .ok();
+    conn.execute_batch(include_str!("../../migrations/004_price_history.sql"))
+        .ok();
+    conn.execute_batch(include_str!("../../migrations/005_indexes.sql"))
+        .ok();
 
     add_settings_columns(conn)?;
     Ok(())
@@ -127,8 +143,15 @@ fn add_settings_columns(conn: &Connection) -> Result<(), String> {
     ];
 
     for (col, def) in columns {
-        if conn.prepare(&format!("SELECT {} FROM settings LIMIT 1", col)).is_err() {
-            conn.execute(&format!("ALTER TABLE settings ADD COLUMN {} {}", col, def), []).ok();
+        if conn
+            .prepare(&format!("SELECT {} FROM settings LIMIT 1", col))
+            .is_err()
+        {
+            conn.execute(
+                &format!("ALTER TABLE settings ADD COLUMN {} {}", col, def),
+                [],
+            )
+            .ok();
         }
     }
     Ok(())

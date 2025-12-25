@@ -178,20 +178,28 @@ pub fn update_recipe(state: State<DbState>, recipe: Recipe) -> Result<(), String
     // Differential update των recipe_ingredients
     // 1. Φέρε τα υπάρχοντα ingredients για το recipe
     {
-        let mut stmt = tx.prepare("SELECT ingredient_id FROM recipe_ingredients WHERE recipe_id = ?1").map_err(|e| e.to_string())?;
+        let mut stmt = tx
+            .prepare("SELECT ingredient_id FROM recipe_ingredients WHERE recipe_id = ?1")
+            .map_err(|e| e.to_string())?;
         let existing: Vec<i64> = stmt
-            .query_map(params![id], |row| row.get(0)).map_err(|e| e.to_string())?
+            .query_map(params![id], |row| row.get(0))
+            .map_err(|e| e.to_string())?
             .filter_map(Result::ok)
             .collect();
 
-        let new_ids: Vec<i64> = recipe.ingredients.iter().map(|ri| ri.ingredient_id).collect();
+        let new_ids: Vec<i64> = recipe
+            .ingredients
+            .iter()
+            .map(|ri| ri.ingredient_id)
+            .collect();
 
         // Ingredients που πρέπει να διαγραφούν
         for &old_id in existing.iter().filter(|id| !new_ids.contains(id)) {
             tx.execute(
                 "DELETE FROM recipe_ingredients WHERE recipe_id = ?1 AND ingredient_id = ?2",
                 params![id, old_id],
-            ).map_err(|e| e.to_string())?;
+            )
+            .map_err(|e| e.to_string())?;
         }
 
         // Ingredients που πρέπει να προστεθούν ή να ενημερωθούν

@@ -1,10 +1,12 @@
-use tauri::State;
-use std::path::PathBuf;
-use fnb_cost_calculator::encryption::{KeyManager, EncryptionStatus};
-use fnb_cost_calculator::db::DbState;
 use fnb_cost_calculator::commands::encryption::{
-    get_encryption_status_inner, export_encryption_key_inner, import_encryption_key_inner, verify_encryption_key_inner, needs_encryption_migration_inner, change_encryption_key, AppDataDir
+    change_encryption_key, export_encryption_key_inner, get_encryption_status_inner,
+    import_encryption_key_inner, needs_encryption_migration_inner, verify_encryption_key_inner,
+    AppDataDir,
 };
+use fnb_cost_calculator::db::DbState;
+use fnb_cost_calculator::encryption::{EncryptionStatus, KeyManager};
+use std::path::PathBuf;
+use tauri::State;
 
 #[test]
 fn test_get_encryption_status() {
