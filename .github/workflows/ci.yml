@@ -7,48 +7,155 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
-  NODE_VERSION: '20'
+  # Project is inside "FnB Central" folder
+  PROJECT_DIR: "FnB Central"
 
 jobs:
-  build:
-    strategy:
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+  # ===== LINT & FORMAT =====
+  lint:
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version: '20'
 
-      - name: Install Rust toolchain
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev pkg-config
+
+      - name: Install frontend dependencies
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npm ci
+
+      - name: TypeScript check
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npx tsc --noEmit
+
+      - name: Cargo fmt check
+        working-directory: ${{ env.PROJECT_DIR }}/src-tauri
+        run: cargo fmt --check
+
+      - name: Cargo clippy
+        working-directory: ${{ env.PROJECT_DIR }}/src-tauri
+        run: cargo clippy -- -D warnings
+
+  # ===== TESTS =====
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Install OpenSSL (Linux)
-        if: matrix.os == 'ubuntu-latest'
-        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
-      - name: Install OpenSSL (Windows)
-        if: matrix.os == 'windows-latest'
-        run: choco install openssl.light -y
-        shell: powershell
-
-      - name: Set OPENSSL_DIR (Windows)
-        if: matrix.os == 'windows-latest'
+      - name: Install Linux dependencies
         run: |
-          $opensslPath = Get-ChildItem -Path 'C:\Program Files' -Filter 'OpenSSL*' -Directory | Select-Object -First 1 | ForEach-Object { $_.FullName }
-          echo "OPENSSL_DIR=$opensslPath" | Out-File -FilePath $env:GITHUB_ENV -Append
-        shell: powershell
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev pkg-config
 
-      - name: Cache npm
+      - name: Cache cargo
         uses: actions/cache@v4
         with:
           path: |
-            ~/.npm
-          key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json', '**/package.json') }}
+            ~/.cargo/registry
+            ~/.cargo/git
+            ${{ env.PROJECT_DIR }}/src-tauri/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('FnB Central/src-tauri/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Install frontend dependencies
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npm ci
+
+      - name: Run frontend tests
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npm run test:run
+
+      - name: Run Rust tests
+        working-directory: ${{ env.PROJECT_DIR }}/src-tauri
+        run: cargo test
+
+  # ===== BUILD =====
+  build:
+    needs: [lint, test]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux
+          - os: windows-latest
+            target: windows
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # ===== Linux Setup =====
+      - name: Install Linux dependencies
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev pkg-config
+
+      # ===== Windows Setup =====
+      - name: Install OpenSSL (Windows)
+        if: matrix.os == 'windows-latest'
+        shell: powershell
+        run: |
+          # Install OpenSSL via choco with increased timeout
+          choco install openssl -y --no-progress --timeout 600
+          
+          # Find OpenSSL installation path
+          $opensslPath = "C:\Program Files\OpenSSL-Win64"
+          if (-not (Test-Path $opensslPath)) {
+            $opensslPath = "C:\Program Files\OpenSSL"
+          }
+          if (-not (Test-Path $opensslPath)) {
+            $opensslPath = Get-ChildItem -Path 'C:\Program Files' -Filter 'OpenSSL*' -Directory -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { $_.FullName }
+          }
+          
+          if ($opensslPath) {
+            echo "OPENSSL_DIR=$opensslPath" >> $env:GITHUB_ENV
+            echo "Found OpenSSL at: $opensslPath"
+          } else {
+            echo "::error::OpenSSL installation not found!"
+            exit 1
+          }
+
+      # ===== Caching =====
+      - name: Cache npm
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('FnB Central/package-lock.json') }}
           restore-keys: |
             ${{ runner.os }}-npm-
 
@@ -58,24 +165,42 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            target
-            src-tauri/target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('src-tauri/Cargo.lock') }}
+            ${{ env.PROJECT_DIR }}/src-tauri/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('FnB Central/src-tauri/Cargo.lock') }}
           restore-keys: |
             ${{ runner.os }}-cargo-
 
+      # ===== Build Steps =====
       - name: Install frontend dependencies
-        run: npm install
-        working-directory: FnB Central
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npm ci
 
       - name: Build frontend
+        working-directory: ${{ env.PROJECT_DIR }}
         run: npm run build
-        working-directory: FnB Central
 
-      - name: Fetch Rust dependencies
-        working-directory: ./src-tauri
-        run: cargo fetch
+      - name: Build Tauri app (Debug)
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npm run tauri build -- --debug
 
-      - name: Cargo check
-        working-directory: ./src-tauri
-        run: cargo check
+      # ===== Upload Artifacts =====
+      - name: Upload Linux artifacts
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-build
+          path: |
+            ${{ env.PROJECT_DIR }}/src-tauri/target/debug/bundle/deb/*.deb
+            ${{ env.PROJECT_DIR }}/src-tauri/target/debug/bundle/rpm/*.rpm
+            ${{ env.PROJECT_DIR }}/src-tauri/target/debug/bundle/appimage/*.AppImage
+          if-no-files-found: warn
+
+      - name: Upload Windows artifacts
+        if: matrix.os == 'windows-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build
+          path: |
+            ${{ env.PROJECT_DIR }}/src-tauri/target/debug/bundle/msi/*.msi
+            ${{ env.PROJECT_DIR }}/src-tauri/target/debug/bundle/nsis/*.exe
+          if-no-files-found: warn
