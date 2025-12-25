@@ -19,6 +19,15 @@ function ReportsTab() {
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
 
+  // Dynamically extract unique years from events
+  const eventYears = Array.from(
+    new Set(
+      (events || [])
+        .map(e => e.event_date && !isNaN(new Date(e.event_date).getFullYear()) ? new Date(e.event_date).getFullYear() : null)
+        .filter((y): y is number => y !== null)
+    )
+  ).sort((a, b) => b - a);
+
   // Use shared cost calculations
   const getRecipePricing = (recipe: Recipe) => {
     return sharedGetRecipePricing(recipe, ingredients, settings);
@@ -174,9 +183,13 @@ function ReportsTab() {
         <div className="filter-group">
           <label>Έτος:</label>
           <select value={selectedYear} onChange={(e) => setSelectedYear(parseInt(e.target.value))}>
-            {[2024, 2025, 2026].map(year => (
-              <option key={year} value={year}>{year}</option>
-            ))}
+            {eventYears.length === 0 ? (
+              <option value={selectedYear}>{selectedYear}</option>
+            ) : (
+              eventYears.map(year => (
+                <option key={year} value={year}>{year}</option>
+              ))
+            )}
           </select>
         </div>
 

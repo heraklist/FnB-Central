@@ -1,5 +1,31 @@
 import { invoke } from '@tauri-apps/api/core';
-import type { Ingredient, Recipe, Settings, Event, EventStatus, PriceHistory, PriceStats } from '../types';
+import type { Ingredient, Recipe, Settings, Event, EventStatus, PriceHistory, PriceStats, EncryptionStatus } from '../types';
+
+// ============ ENCRYPTION API ============
+
+export async function getEncryptionStatus(): Promise<EncryptionStatus> {
+  return invoke<EncryptionStatus>('get_encryption_status');
+}
+
+export async function exportEncryptionKey(): Promise<string> {
+  return invoke<string>('export_encryption_key');
+}
+
+export async function importEncryptionKey(key: string): Promise<void> {
+  return invoke<void>('import_encryption_key', { key });
+}
+
+export async function verifyEncryptionKey(key: string): Promise<boolean> {
+  return invoke<boolean>('verify_encryption_key', { key });
+}
+
+export async function changeEncryptionKey(newKey: string): Promise<void> {
+  return invoke<void>('change_encryption_key', { newKey });
+}
+
+export async function needsEncryptionMigration(): Promise<boolean> {
+  return invoke<boolean>('needs_encryption_migration');
+}
 
 // ============ INGREDIENTS API ============
 

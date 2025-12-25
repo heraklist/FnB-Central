@@ -16,8 +16,6 @@ CREATE INDEX IF NOT EXISTS idx_recipe_ingredients_compound ON recipe_ingredients
 CREATE INDEX IF NOT EXISTS idx_event_recipes_compound ON event_recipes(event_id, recipe_id);
 
 -- Index for price history queries (ingredient + date range)
-CREATE INDEX IF NOT EXISTS idx_price_history_ingredient ON ingredient_price_history(ingredient_id);
-CREATE INDEX IF NOT EXISTS idx_price_history_date ON ingredient_price_history(recorded_at);
 
 -- Note: Run ANALYZE after adding indexes to update query planner statistics
 -- ANALYZE; -- Commented out - run manually if needed

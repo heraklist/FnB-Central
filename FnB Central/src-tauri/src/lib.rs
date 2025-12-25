@@ -1,5 +1,6 @@
-mod commands;
-mod db;
+pub mod commands;
+pub mod db;
+pub mod encryption;
 mod models;
 
 use db::{init_database, DbState};
@@ -15,6 +16,11 @@ pub fn run() {
         .setup(|app| {
             let conn = init_database(app.handle()).expect("Σφάλμα αρχικοποίησης βάσης δεδομένων");
             app.manage(DbState(Mutex::new(conn)));
+
+            // Manage app data directory for encryption commands
+            let app_data_dir = app.path().app_data_dir().expect("Failed to get app data dir");
+            app.manage(commands::encryption::AppDataDir(app_data_dir));
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -45,6 +51,13 @@ pub fn run() {
             // Settings
             commands::get_settings,
             commands::update_settings,
+            // Encryption
+            commands::get_encryption_status,
+            commands::export_encryption_key,
+            commands::import_encryption_key,
+            commands::verify_encryption_key,
+            commands::change_encryption_key,
+            commands::needs_encryption_migration,
             // Price History
             commands::price_history::get_price_history,
             commands::price_history::add_price_history,

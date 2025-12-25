@@ -1,3 +1,16 @@
+export interface EncryptionStatus {
+  is_encrypted: boolean;
+  key_exists: boolean;
+  database_exists: boolean;
+  can_migrate: boolean;
+}
+// Encryption status for SQLCipher
+export interface EncryptionStatus {
+  is_encrypted: boolean;
+  key_exists: boolean;
+  database_exists: boolean;
+  can_migrate: boolean;
+}
 // Types που αντιστοιχούν στα Rust models
 
 export interface Ingredient {
@@ -26,7 +39,6 @@ export interface Recipe {
 }
 
 export interface RecipeIngredient {
-  id?: number;
   ingredient_id: number;
   ingredient_name?: string;
   quantity: number;

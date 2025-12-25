@@ -35,8 +35,22 @@ export function useRecipes() {
     await fetchRecipes();
   };
 
+
   const deleteRecipe = async (id: number): Promise<void> => {
     await api.deleteRecipe(id);
+    await fetchRecipes();
+  };
+
+  // Νέα μέθοδος για αντιγραφή
+  const duplicateRecipe = async (id: number): Promise<number> => {
+    const newId = await api.duplicateRecipe(id);
+    await fetchRecipes();
+    return newId;
+  };
+
+  // Νέα μέθοδος για κλιμάκωση
+  const scaleRecipe = async (id: number, servings: number): Promise<void> => {
+    await api.scaleRecipe(id, servings);
     await fetchRecipes();
   };
 
@@ -48,5 +62,7 @@ export function useRecipes() {
     createRecipe,
     updateRecipe,
     deleteRecipe,
+    duplicateRecipe, // Προσθήκη στο return
+    scaleRecipe,     // Προσθήκη στο return
   };
 }

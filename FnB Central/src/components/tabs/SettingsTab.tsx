@@ -11,6 +11,7 @@ import {
 } from '../../lib/fixedCosts';
 import type { Settings, FixedCost } from '../../types';
 import { FIXED_COST_CATEGORIES } from '../../types';
+import { EncryptionSettings } from '../EncryptionSettings';
 
 function SettingsTab() {
   const { settings, loading, error, updateSettings, refresh: refreshSettings } = useSettings();
@@ -541,6 +542,8 @@ function SettingsTab() {
           </div>
         )}
       </div>
+
+      <EncryptionSettings />
     </div>
   );
 }

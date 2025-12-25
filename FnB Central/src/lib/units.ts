@@ -19,39 +19,86 @@ export interface UnitInfo {
   name: string;
   nameGr: string;
   category: UnitCategory;
-  baseUnit: Unit;
+  baseUnit: string;
   toBase: number; // Multiplier to convert to base unit
 }
 
-// ============ UNIT DEFINITIONS ============
+// ============ EXTENDED UNIT DEFINITIONS ============
 
-/**
- * Complete unit registry with conversion factors
- * Base units: kg (mass), L (volume), τεμ (count)
- */
-export const UNIT_REGISTRY: Record<Unit, UnitInfo> = {
-  // Mass units (base: kg)
-  kg: { symbol: 'kg', name: 'Kilogram', nameGr: 'Κιλό', category: 'mass', baseUnit: 'kg', toBase: 1 },
-  g: { symbol: 'g', name: 'Gram', nameGr: 'Γραμμάριο', category: 'mass', baseUnit: 'kg', toBase: 0.001 },
-  mg: { symbol: 'mg', name: 'Milligram', nameGr: 'Χιλιοστόγραμμο', category: 'mass', baseUnit: 'kg', toBase: 0.000001 },
-  lb: { symbol: 'lb', name: 'Pound', nameGr: 'Λίμπρα', category: 'mass', baseUnit: 'kg', toBase: 0.453592 },
-  oz: { symbol: 'oz', name: 'Ounce', nameGr: 'Ουγγιά', category: 'mass', baseUnit: 'kg', toBase: 0.0283495 },
+export type UnitType = 'weight' | 'volume' | 'count';
+export interface UnitDefinition {
+  name: string;
+  type: UnitType;
+  toBase: number;
+  aliases?: string[];
+  displayName?: string;
+}
+
+// ============ UNITS DEFINITION ============
+export const UNITS: Record<string, UnitDefinition> = {
+  // ============ WEIGHT (base: kg) ============
+  'kg': { name: 'kg', type: 'weight', toBase: 1, aliases: ['kilo', 'kilos', 'κιλό'], displayName: 'Κιλό' },
+  'g': { name: 'g', type: 'weight', toBase: 0.001, aliases: ['gr', 'gram', 'grams', 'γρ'], displayName: 'Γραμμάριο' },
+  'mg': { name: 'mg', type: 'weight', toBase: 0.000001, aliases: ['milligram'], displayName: 'Χιλιοστόγραμμο' },
+  'lb': { name: 'lb', type: 'weight', toBase: 0.453592, aliases: ['lbs', 'pound', 'pounds', 'λίβρα'], displayName: 'Λίβρα' },
+  'oz': { name: 'oz', type: 'weight', toBase: 0.0283495, aliases: ['ounce', 'ounces', 'ουγγιά'], displayName: 'Ουγγιά' },
+
+  // ============ VOLUME (base: L) ============
+  'L': { name: 'L', type: 'volume', toBase: 1, aliases: ['l', 'lt', 'liter', 'λίτρο'], displayName: 'Λίτρο' },
+  'ml': { name: 'ml', type: 'volume', toBase: 0.001, aliases: ['mL', 'milliliter'], displayName: 'Χιλιοστόλιτρο' },
+  'cl': { name: 'cl', type: 'volume', toBase: 0.01, aliases: ['centiliter'], displayName: 'Εκατοστόλιτρο' },
+  'dl': { name: 'dl', type: 'volume', toBase: 0.1, aliases: ['deciliter'], displayName: 'Δεκατόλιτρο' },
+  'gal': { name: 'gal', type: 'volume', toBase: 3.78541, aliases: ['gallon', 'gallons', 'γαλόνι'], displayName: 'Γαλόνι' },
+  'qt': { name: 'qt', type: 'volume', toBase: 0.946353, aliases: ['quart', 'quarts'], displayName: 'Quart' },
+  'pt': { name: 'pt', type: 'volume', toBase: 0.473176, aliases: ['pint', 'pints'], displayName: 'Pint' },
+  'cup': { name: 'cup', type: 'volume', toBase: 0.236588, aliases: ['cups', 'φλιτζάνι'], displayName: 'Φλιτζάνι' },
+  'tbsp': { name: 'tbsp', type: 'volume', toBase: 0.0147868, aliases: ['tbs', 'tablespoon', 'κ.σ.'], displayName: 'Κουταλιά σούπας' },
+  'tsp': { name: 'tsp', type: 'volume', toBase: 0.00492892, aliases: ['teaspoon', 'κ.γ.'], displayName: 'Κουταλιά γλυκού' },
+  'fl oz': { name: 'fl oz', type: 'volume', toBase: 0.0295735, aliases: ['floz', 'fluid ounce'], displayName: 'Fluid ounce' },
+
+  // ============ COUNT ============
+  'τεμ': { name: 'τεμ', type: 'count', toBase: 1, aliases: ['τεμ.', 'τεμάχιο', 'pc', 'pcs', 'piece'], displayName: 'Τεμάχιο' },
+  'pcs': { name: 'pcs', type: 'count', toBase: 1, aliases: ['pieces'], displayName: 'Pieces' },
+  'dozen': { name: 'dozen', type: 'count', toBase: 12, aliases: ['dz', 'ντουζίνα'], displayName: 'Ντουζίνα' },
+  'φέτα': { name: 'φέτα', type: 'count', toBase: 1, aliases: ['φέτες', 'slice'], displayName: 'Φέτα' },
+  'σκελίδα': { name: 'σκελίδα', type: 'count', toBase: 1, aliases: ['σκελίδες', 'clove'], displayName: 'Σκελίδα' },
+  'ματσάκι': { name: 'ματσάκι', type: 'count', toBase: 1, aliases: ['bunch'], displayName: 'Ματσάκι' },
+};
+
+// ============ DERIVED LISTS (after UNITS) ============
+export const UNIT_NAMES = Object.keys(UNITS);
+export const WEIGHT_UNITS = Object.entries(UNITS).filter(([_, u]) => u.type === 'weight').map(([k]) => k);
+export const VOLUME_UNITS = Object.entries(UNITS).filter(([_, u]) => u.type === 'volume').map(([k]) => k);
+export const COUNT_UNITS = Object.entries(UNITS).filter(([_, u]) => u.type === 'count').map(([k]) => k);
+
+// ============ UNIT REGISTRY FOR TESTS & API ============
+// Maps unit symbol to full info - MUST use UnitCategory (mass/volume/count)
+export const UNIT_REGISTRY: Record<string, UnitInfo> = {
+  // Mass units
+  'kg': { symbol: 'kg', name: 'kg', nameGr: 'Κιλό', category: 'mass', baseUnit: 'kg', toBase: 1 },
+  'g': { symbol: 'g', name: 'g', nameGr: 'Γραμμάριο', category: 'mass', baseUnit: 'kg', toBase: 0.001 },
+  'mg': { symbol: 'mg', name: 'mg', nameGr: 'Χιλιοστόγραμμο', category: 'mass', baseUnit: 'kg', toBase: 0.000001 },
+  'lb': { symbol: 'lb', name: 'lb', nameGr: 'Λίβρα', category: 'mass', baseUnit: 'kg', toBase: 0.453592 },
+  'oz': { symbol: 'oz', name: 'oz', nameGr: 'Ουγγιά', category: 'mass', baseUnit: 'kg', toBase: 0.0283495 },
   
-  // Volume units (base: L)
-  L: { symbol: 'L', name: 'Liter', nameGr: 'Λίτρο', category: 'volume', baseUnit: 'L', toBase: 1 },
-  ml: { symbol: 'ml', name: 'Milliliter', nameGr: 'Χιλιοστόλιτρο', category: 'volume', baseUnit: 'L', toBase: 0.001 },
-  cl: { symbol: 'cl', name: 'Centiliter', nameGr: 'Εκατοστόλιτρο', category: 'volume', baseUnit: 'L', toBase: 0.01 },
-  dl: { symbol: 'dl', name: 'Deciliter', nameGr: 'Δεκατόλιτρο', category: 'volume', baseUnit: 'L', toBase: 0.1 },
-  gal: { symbol: 'gal', name: 'Gallon (US)', nameGr: 'Γαλόνι', category: 'volume', baseUnit: 'L', toBase: 3.78541 },
-  fl_oz: { symbol: 'fl oz', name: 'Fluid Ounce', nameGr: 'Υγρή Ουγγιά', category: 'volume', baseUnit: 'L', toBase: 0.0295735 },
-  cup: { symbol: 'cup', name: 'Cup (US)', nameGr: 'Φλιτζάνι', category: 'volume', baseUnit: 'L', toBase: 0.236588 },
-  tbsp: { symbol: 'tbsp', name: 'Tablespoon', nameGr: 'Κ. Σούπας', category: 'volume', baseUnit: 'L', toBase: 0.0147868 },
-  tsp: { symbol: 'tsp', name: 'Teaspoon', nameGr: 'Κ. Γλυκού', category: 'volume', baseUnit: 'L', toBase: 0.00492892 },
+  // Volume units
+  'L': { symbol: 'L', name: 'L', nameGr: 'Λίτρο', category: 'volume', baseUnit: 'L', toBase: 1 },
+  'ml': { symbol: 'ml', name: 'ml', nameGr: 'Χιλιοστόλιτρο', category: 'volume', baseUnit: 'L', toBase: 0.001 },
+  'cl': { symbol: 'cl', name: 'cl', nameGr: 'Εκατοστόλιτρο', category: 'volume', baseUnit: 'L', toBase: 0.01 },
+  'dl': { symbol: 'dl', name: 'dl', nameGr: 'Δεκατόλιτρο', category: 'volume', baseUnit: 'L', toBase: 0.1 },
+  'gal': { symbol: 'gal', name: 'gal', nameGr: 'Γαλόνι', category: 'volume', baseUnit: 'L', toBase: 3.78541 },
+  'qt': { symbol: 'qt', name: 'qt', nameGr: 'Quart', category: 'volume', baseUnit: 'L', toBase: 0.946353 },
+  'pt': { symbol: 'pt', name: 'pt', nameGr: 'Pint', category: 'volume', baseUnit: 'L', toBase: 0.473176 },
+  'cup': { symbol: 'cup', name: 'cup', nameGr: 'Φλιτζάνι', category: 'volume', baseUnit: 'L', toBase: 0.236588 },
+  'tbsp': { symbol: 'tbsp', name: 'tbsp', nameGr: 'Κουταλιά σούπας', category: 'volume', baseUnit: 'L', toBase: 0.0147868 },
+  'tsp': { symbol: 'tsp', name: 'tsp', nameGr: 'Κουταλιά γλυκού', category: 'volume', baseUnit: 'L', toBase: 0.00492892 },
+  'fl oz': { symbol: 'fl oz', name: 'fl oz', nameGr: 'Fluid ounce', category: 'volume', baseUnit: 'L', toBase: 0.0295735 },
+  'fl_oz': { symbol: 'fl_oz', name: 'fl_oz', nameGr: 'Fluid ounce', category: 'volume', baseUnit: 'L', toBase: 0.0295735 },
   
-  // Count units (base: τεμ)
-  'τεμ': { symbol: 'τεμ', name: 'Piece', nameGr: 'Τεμάχιο', category: 'count', baseUnit: 'τεμ', toBase: 1 },
-  pcs: { symbol: 'pcs', name: 'Pieces', nameGr: 'Τεμάχια', category: 'count', baseUnit: 'τεμ', toBase: 1 },
-  dozen: { symbol: 'dz', name: 'Dozen', nameGr: 'Δωδεκάδα', category: 'count', baseUnit: 'τεμ', toBase: 12 },
+  // Count units
+  'τεμ': { symbol: 'τεμ', name: 'τεμ', nameGr: 'Τεμάχιο', category: 'count', baseUnit: 'τεμ', toBase: 1 },
+  'pcs': { symbol: 'pcs', name: 'pcs', nameGr: 'Pieces', category: 'count', baseUnit: 'τεμ', toBase: 1 },
+  'dozen': { symbol: 'dozen', name: 'dozen', nameGr: 'Ντουζίνα', category: 'count', baseUnit: 'τεμ', toBase: 12 },
 };
 
 /**
@@ -68,217 +115,194 @@ export const UNITS_BY_CATEGORY: Record<UnitCategory, Unit[]> = {
   count: ['τεμ', 'pcs', 'dozen'],
 };
 
-// ============ VALIDATION ============
+// ============ BASIC VALIDATION ============
 
 /**
- * Check if a string is a valid unit
+ * Check if a unit is valid (exists in registry)
  */
-export function isValidUnit(unit: string): unit is Unit {
+export function isValidUnit(unit: string): boolean {
   return unit in UNIT_REGISTRY;
-}
-
-/**
- * Get the category of a unit
- */
-export function getUnitCategory(unit: string): UnitCategory | null {
-  if (!isValidUnit(unit)) return null;
-  return UNIT_REGISTRY[unit].category;
-}
-
-/**
- * Check if two units are compatible (same category)
- */
-export function areUnitsCompatible(unit1: string, unit2: string): boolean {
-  const cat1 = getUnitCategory(unit1);
-  const cat2 = getUnitCategory(unit2);
-  return cat1 !== null && cat2 !== null && cat1 === cat2;
 }
 
 // ============ CONVERSION FUNCTIONS ============
 
-/**
- * Convert a quantity to its base unit (kg, L, or τεμ)
- * 
- * @param quantity - The amount to convert
- * @param unit - The source unit
- * @returns The quantity in base units
- * @throws Error if unit is invalid
- * 
- * @example
- * standardizeToBase(500, 'g') // returns 0.5 (kg)
- * standardizeToBase(250, 'ml') // returns 0.25 (L)
- */
-export function standardizeToBase(quantity: number, unit: string): number {
-  if (!isValidUnit(unit)) {
-    throw new Error(`Invalid unit: ${unit}`);
+export function normalizeUnit(unit: string): string {
+  if (!unit) return unit;
+  const trimmed = unit.trim();
+  if (UNITS[trimmed]) return trimmed;
+  const lowerUnit = trimmed.toLowerCase();
+  for (const [key, def] of Object.entries(UNITS)) {
+    if (key.toLowerCase() === lowerUnit) return key;
+    if (def.aliases?.some(alias => alias.toLowerCase() === lowerUnit)) return key;
   }
-  
-  const unitInfo = UNIT_REGISTRY[unit];
-  return quantity * unitInfo.toBase;
+  return trimmed;
+}
+
+export function getUnitType(unit: string): UnitType | null {
+  const normalized = normalizeUnit(unit);
+  return UNITS[normalized]?.type || null;
 }
 
 /**
- * Convert from base unit to target unit
- * 
- * @param quantity - The amount in base units
- * @param targetUnit - The target unit
- * @returns The quantity in target units
+ * Get the category of a unit (mass, volume, count)
+ * Returns UnitCategory format for API compatibility
  */
-export function fromBase(quantity: number, targetUnit: string): number {
-  if (!isValidUnit(targetUnit)) {
-    throw new Error(`Invalid unit: ${targetUnit}`);
-  }
-  
-  const unitInfo = UNIT_REGISTRY[targetUnit];
-  return quantity / unitInfo.toBase;
+export function getUnitCategory(unit: string): UnitCategory | null {
+  const def = UNIT_REGISTRY[unit];
+  if (!def) return null;
+  return def.category;
+}
+
+export function areUnitsCompatible(unit1: string, unit2: string): boolean {
+  const cat1 = getUnitCategory(unit1);
+  const cat2 = getUnitCategory(unit2);
+  return cat1 !== null && cat1 === cat2;
+}
+
+export function convertQuantity(quantity: number, fromUnit: string, toUnit: string): number | null {
+  const from = normalizeUnit(fromUnit);
+  const to = normalizeUnit(toUnit);
+  if (from === to) return quantity;
+  const fromDef = UNITS[from];
+  const toDef = UNITS[to];
+  if (!fromDef || !toDef || fromDef.type !== toDef.type) return null;
+  const inBaseUnit = quantity * fromDef.toBase;
+  return inBaseUnit / toDef.toBase;
 }
 
 /**
- * Convert quantity between any two compatible units
- * 
- * @param quantity - The amount to convert
- * @param fromUnit - The source unit
- * @param toUnit - The target unit
- * @returns The converted quantity, or original if units incompatible
- * 
- * @example
- * convertUnit(500, 'g', 'kg') // returns 0.5
- * convertUnit(1, 'L', 'ml') // returns 1000
- * convertUnit(2, 'dozen', 'τεμ') // returns 24
- * convertUnit(100, 'g', 'ml') // returns 100 (incompatible, no conversion)
+ * Convert between units - returns original value if conversion not possible
  */
-export function convertUnit(
-  quantity: number,
-  fromUnit: string,
-  toUnit: string
-): number {
-  // Same unit, no conversion needed
+export function convertUnit(quantity: number, fromUnit: string, toUnit: string): number {
+  // Same unit - return as is
   if (fromUnit === toUnit) return quantity;
   
-  // Validate units
-  if (!isValidUnit(fromUnit) || !isValidUnit(toUnit)) {
-    return quantity;
-  }
+  // Check if both units exist
+  const fromDef = UNIT_REGISTRY[fromUnit];
+  const toDef = UNIT_REGISTRY[toUnit];
   
-  // Check compatibility
-  if (!areUnitsCompatible(fromUnit, toUnit)) {
-    // Can't convert between different categories (e.g., kg to L)
-    return quantity;
-  }
+  // Invalid units - return original
+  if (!fromDef || !toDef) return quantity;
   
-  // Convert: source -> base -> target
-  const baseQuantity = standardizeToBase(quantity, fromUnit);
-  return fromBase(baseQuantity, toUnit);
+  // Different categories - return original
+  if (fromDef.category !== toDef.category) return quantity;
+  
+  // Convert: quantity -> base -> target
+  const inBase = quantity * fromDef.toBase;
+  return inBase / toDef.toBase;
+}
+
+export function toBaseUnit(quantity: number, unit: string): number {
+  const normalized = normalizeUnit(unit);
+  const def = UNITS[normalized];
+  return def ? quantity * def.toBase : quantity;
 }
 
 /**
- * Smart conversion that handles common F&B scenarios
- * Converts to the most practical display unit
- * 
- * @example
- * smartConvert(0.5, 'kg') // returns { value: 500, unit: 'g' } 
- * smartConvert(1500, 'g') // returns { value: 1.5, unit: 'kg' }
- * smartConvert(0.05, 'L') // returns { value: 50, unit: 'ml' }
+ * Smart convert - finds the best unit for display
  */
-export function smartConvert(
-  quantity: number,
-  unit: string
-): { value: number; unit: Unit } {
-  if (!isValidUnit(unit)) {
-    return { value: quantity, unit: unit as Unit };
+export function smartConvert(quantity: number, unit: string): { value: number; unit: string } {
+  const def = UNIT_REGISTRY[unit];
+  if (!def) return { value: quantity, unit };
+  
+  // Get base value
+  const baseValue = quantity * def.toBase;
+  const category = def.category;
+  
+  // Define preferred units by category in order of preference (largest to smallest)
+  const preferredUnits: Record<UnitCategory, string[]> = {
+    mass: ['kg', 'g', 'mg'],
+    volume: ['L', 'ml'],
+    count: ['τεμ'],
+  };
+  
+  const unitsToTry = preferredUnits[category] || [unit];
+  
+  // Find the best unit (value between 1 and 1000)
+  for (const targetUnit of unitsToTry) {
+    const targetDef = UNIT_REGISTRY[targetUnit];
+    if (!targetDef) continue;
+    
+    const converted = baseValue / targetDef.toBase;
+    // Round to avoid floating point precision issues
+    const rounded = Math.round(converted * 1e10) / 1e10;
+    if (rounded >= 1 && rounded < 1000) {
+      return { value: rounded, unit: targetUnit };
+    }
   }
   
-  const category = UNIT_REGISTRY[unit].category;
-  const baseValue = standardizeToBase(quantity, unit);
-  
-  if (category === 'mass') {
-    // Use grams for small quantities, kg for larger
-    if (baseValue < 0.001) return { value: baseValue * 1000000, unit: 'mg' };
-    if (baseValue < 1) return { value: baseValue * 1000, unit: 'g' };
-    return { value: baseValue, unit: 'kg' };
+  // If no good fit found, try to find any reasonable unit
+  for (const targetUnit of unitsToTry) {
+    const targetDef = UNIT_REGISTRY[targetUnit];
+    if (!targetDef) continue;
+    
+    const converted = baseValue / targetDef.toBase;
+    const rounded = Math.round(converted * 1e10) / 1e10;
+    if (rounded >= 0.001) {
+      return { value: rounded, unit: targetUnit };
+    }
   }
   
-  if (category === 'volume') {
-    // Use ml for small quantities, L for larger
-    if (baseValue < 0.01) return { value: baseValue * 1000, unit: 'ml' };
-    if (baseValue < 1) return { value: baseValue * 1000, unit: 'ml' };
-    return { value: baseValue, unit: 'L' };
-  }
-  
-  // Count units - just return as-is
-  return { value: quantity, unit: unit as Unit };
+  return { value: quantity, unit };
 }
 
-// ============ FORMATTING ============
+// ============ LEGACY FUNCTIONS FOR API COMPAT ============
 
-/**
- * Format a quantity with its unit for display
- * 
- * @param quantity - The amount
- * @param unit - The unit
- * @param options - Formatting options
- * @returns Formatted string like "1.5 kg" or "500 g"
- */
+export function standardizeToBase(quantity: number, unit: string): number {
+  const def = UNIT_REGISTRY[unit];
+  if (!def) throw new Error(`Invalid unit: ${unit}`);
+  return quantity * def.toBase;
+}
+
+export function fromBase(quantity: number, unit: string): number {
+  const def = UNIT_REGISTRY[unit];
+  if (!def) throw new Error(`Invalid unit: ${unit}`);
+  return quantity / def.toBase;
+}
+
 export function formatQuantity(
   quantity: number,
   unit: string,
-  options: {
-    decimals?: number;
-    showSymbol?: boolean;
-    locale?: string;
-  } = {}
+  opts?: { decimals?: number; showSymbol?: boolean }
 ): string {
-  const { decimals = 2, showSymbol = true, locale = 'el-GR' } = options;
-  
-  const formatted = quantity.toLocaleString(locale, {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: decimals,
-  });
-  
-  if (!showSymbol) return formatted;
-  
-  const symbol = isValidUnit(unit) ? UNIT_REGISTRY[unit].symbol : unit;
-  return `${formatted} ${symbol}`;
+  const showSymbol = opts?.showSymbol !== false;
+
+  let value: string;
+  if (typeof opts?.decimals === 'number') {
+    // Explicit decimals - use exactly that many
+    value = Number(quantity).toLocaleString('el-GR', {
+      maximumFractionDigits: opts.decimals,
+      minimumFractionDigits: opts.decimals
+    });
+  } else {
+    // Smart formatting: no decimals for integers, 1 for floats
+    const isInt = Math.abs(quantity - Math.round(quantity)) < 1e-9;
+    value = Number(quantity).toLocaleString('el-GR', {
+      maximumFractionDigits: isInt ? 0 : 1,
+      minimumFractionDigits: isInt ? 0 : 1
+    });
+  }
+
+  return showSymbol ? `${value} ${unit}` : value;
 }
 
-/**
- * Format quantity with smart unit conversion for readability
- */
-export function formatQuantitySmart(
-  quantity: number,
-  unit: string,
-  options: { decimals?: number; locale?: string } = {}
-): string {
-  const smart = smartConvert(quantity, unit);
-  return formatQuantity(smart.value, smart.unit, options);
+export function formatQuantitySmart(quantity: number, unit: string): string {
+  const { value, unit: newUnit } = smartConvert(quantity, unit);
+  return formatQuantity(value, newUnit);
 }
 
-// ============ UTILITY FUNCTIONS ============
-
-/**
- * Get all units as options for a select dropdown
- */
-export function getUnitOptions(category?: UnitCategory): Array<{ value: Unit; label: string }> {
-  const units = category ? UNITS_BY_CATEGORY[category] : Object.keys(UNIT_REGISTRY) as Unit[];
-  
-  return units.map(unit => ({
-    value: unit,
-    label: `${UNIT_REGISTRY[unit].symbol} - ${UNIT_REGISTRY[unit].nameGr}`,
-  }));
+export function getUnitOptions(category?: UnitCategory): { value: string; label: string }[] {
+  const units = category ? UNITS_BY_CATEGORY[category] : Object.keys(UNIT_REGISTRY);
+  return units.map(u => ({ value: u, label: `${u} - ${UNIT_REGISTRY[u]?.nameGr || u}` }));
 }
 
-/**
- * Get Greek name for a unit
- */
 export function getUnitNameGr(unit: string): string {
-  if (!isValidUnit(unit)) return unit;
-  return UNIT_REGISTRY[unit].nameGr;
+  const def = UNIT_REGISTRY[unit];
+  return def?.nameGr || unit;
 }
 
-/**
- * Get the base unit for a given unit
- */
-export function getBaseUnit(unit: string): Unit | null {
-  if (!isValidUnit(unit)) return null;
-  return UNIT_REGISTRY[unit].baseUnit;
+export function getBaseUnit(unit: string): string | null {
+  const def = UNIT_REGISTRY[unit];
+  if (!def) return null;
+  return def.baseUnit;
 }

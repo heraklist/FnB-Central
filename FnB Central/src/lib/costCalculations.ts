@@ -1,3 +1,6 @@
+// ============ CONSTANTS ============
+const MINUTES_PER_HOUR = 60;
+const PERCENT_FACTOR = 100;
 /**
  * Shared cost calculation utilities
  * DRY refactoring - Phase 3
@@ -6,8 +9,10 @@
  * to eliminate code duplication.
  */
 
+
 import type { Recipe, Ingredient, Settings, Event } from '../types';
 import { parseFixedCosts, calculateMonthlyFixedCosts } from './fixedCosts';
+import { toBaseUnit, normalizeUnit, convertQuantity } from './units';
 
 // ============ TYPES ============
 
@@ -83,26 +88,8 @@ export function getMonthlyFixedCosts(settings: Settings | null): number {
   return calculateMonthlyFixedCosts(fixedCosts);
 }
 
-/**
- * Convert quantity between units (kg/g, L/ml)
- */
-export function convertQuantity(
-  quantity: number,
-  fromUnit: string,
-  toUnit: string
-): number {
-  if (fromUnit === toUnit) return quantity;
-  
-  // Weight conversions
-  if (toUnit === 'kg' && fromUnit === 'g') return quantity / 1000;
-  if (toUnit === 'g' && fromUnit === 'kg') return quantity * 1000;
-  
-  // Volume conversions
-  if (toUnit === 'L' && fromUnit === 'ml') return quantity / 1000;
-  if (toUnit === 'ml' && fromUnit === 'L') return quantity * 1000;
-  
-  return quantity;
-}
+// Re-export convertQuantity from units.ts for backward compatibility
+export { convertQuantity };
 
 // ============ CORE CALCULATIONS ============
 
@@ -119,10 +106,13 @@ export function calculateFoodCost(
   for (const ri of recipe.ingredients) {
     const ing = ingredients.find(i => i.id === ri.ingredient_id);
     if (ing) {
-      // Convert quantity to ingredient's base unit
-      const quantity = convertQuantity(ri.quantity, ri.unit, ing.unit);
+      // Μετατροπή ποσότητας σε standardized base unit
+      const recipeQuantityInBase = toBaseUnit(ri.quantity, normalizeUnit(ri.unit));
+      const ingredientQuantityInBase = toBaseUnit(1, normalizeUnit(ing.unit));
+      // Υπολογισμός standardized ποσότητας (π.χ. 100g -> 0.1 για 1kg)
+      const standardizedQty = recipeQuantityInBase / ingredientQuantityInBase;
       // Apply waste percentage
-      foodCost += quantity * ing.price * (1 + ing.waste_percent / 100);
+      foodCost += standardizedQty * ing.price * (1 + ing.waste_percent / PERCENT_FACTOR);
     }
   }
   
@@ -147,14 +137,15 @@ export function getRecipePricing(
   const mode = settings.mode;
 
   if (mode === 'restaurant') {
-    const labourCost = (settings.labour_cost_per_hour * recipe.prep_time_minutes) / 60;
+    const labourCost = (settings.labour_cost_per_hour * recipe.prep_time_minutes) / MINUTES_PER_HOUR;
     const portionsPerMonth = Math.max(settings.portions_per_month, 1); // Guard
     const overheadPerServing = (settings.overhead_monthly + monthlyFixed) / portionsPerMonth;
     const overheadCost = overheadPerServing * servings;
     const packagingCost = settings.packaging_per_portion * servings;
     const totalCost = foodCost + labourCost + overheadCost + packagingCost;
     const costPerServing = totalCost / servings;
-    const targetFoodCost = Math.max(settings.target_food_cost_percent, 1) / 100; // Guard
+    // Guard: never divide by zero, minimum 1%
+    const targetFoodCost = Math.max(settings.target_food_cost_percent, 1) / PERCENT_FACTOR;
     const suggestedPrice = costPerServing / targetFoodCost;
     const priceWithVat = suggestedPrice * (1 + settings.vat_rate / 100);
     return { pricePerServing: priceWithVat, costPerServing };

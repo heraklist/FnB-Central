@@ -1,10 +1,12 @@
-import { useState, memo } from 'react';
+import { useState, memo, useMemo } from 'react';
 import { useEvents } from '../../hooks/useEvents';
 import { useRecipes } from '../../hooks/useRecipes';
 import { useIngredients } from '../../hooks/useIngredients';
 import { useSettings } from '../../hooks/useSettings';
 import { useToast } from '../Toast';
 import useUndo from '../../hooks/useUndo';
+import usePagination from '../../hooks/usePagination';
+import Pagination from '../shared/Pagination';
 import type { Event, EventRecipe, EventStatus, Recipe } from '../../types';
 import { EVENT_STATUS_LABELS, EVENT_STATUSES, EVENT_PRICING_MODES } from '../../types';
 import {
@@ -18,6 +20,17 @@ function EventsTab() {
   const { ingredients } = useIngredients();
   const { settings } = useSettings();
   const { showToast, showConfirm } = useToast();
+
+  // Βοηθητικό για ασφαλές number input με feedback
+  const safeNumberInput = (e: React.ChangeEvent<HTMLInputElement>, cb: (val: number) => void, opts?: { min?: number, fallback?: number }) => {
+    const val = e.target.value === '' ? (opts?.fallback ?? 0) : Number(e.target.value);
+    if (e.target.value !== '' && (isNaN(val) || (opts?.min !== undefined && val < opts.min))) {
+      showToast('Παρακαλώ εισάγετε έγκυρο αριθμό', 'warning');
+      cb(opts?.fallback ?? 0);
+      return;
+    }
+    cb(val);
+  };
   const { recordDelete, recordUpdate } = useUndo();
 
   const [showForm, setShowForm] = useState(false);
@@ -52,26 +65,43 @@ function EventsTab() {
 
   // Calendar states
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
-  const [currentMonth, setCurrentMonth] = useState(new Date());
+  // Always use UTC for calendar logic to avoid timezone race conditions
+  const getTodayUTC = () => {
+    const now = new Date();
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  };
+  const [currentMonth, setCurrentMonth] = useState(() => getTodayUTC());
 
   // Calendar helpers
   const getDaysInMonth = (date: Date) => {
-    const year = date.getFullYear();
-    const month = date.getMonth();
-    const firstDay = new Date(year, month, 1);
-    const lastDay = new Date(year, month + 1, 0);
-    const daysInMonth = lastDay.getDate();
-    const startingDay = firstDay.getDay(); // 0 = Sunday
-    
+    // Use UTC to avoid local timezone issues
+    const year = date.getUTCFullYear();
+    const month = date.getUTCMonth();
+    const firstDay = new Date(Date.UTC(year, month, 1));
+    const lastDay = new Date(Date.UTC(year, month + 1, 0));
+    const daysInMonth = lastDay.getUTCDate();
+    const startingDay = firstDay.getUTCDay(); // 0 = Sunday
     return { daysInMonth, startingDay, year, month };
   };
 
+  // Normalize date to YYYY-MM-DD (ISO, no time, always UTC)
+  const toISODate = (d: string | Date | null | undefined) => {
+    if (!d) return '';
+    let dateObj = typeof d === 'string' ? new Date(d) : d;
+    if (isNaN(dateObj.getTime())) return '';
+    // Always use UTC for ISO string
+    return dateObj.toISOString().slice(0, 10);
+  };
+
   const getEventsForDate = (date: string) => {
-    return events.filter(e => e.event_date === date);
+    const isoDate = toISODate(date);
+    return events.filter(e => toISODate(e.event_date) === isoDate);
   };
 
   const formatDateKey = (year: number, month: number, day: number) => {
-    return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    // Always return YYYY-MM-DD, using UTC
+    const d = new Date(Date.UTC(year, month, day));
+    return d.toISOString().slice(0, 10);
   };
 
   const monthNames = [
@@ -83,15 +113,23 @@ function EventsTab() {
   const dayNames = ['Κυρ', 'Δευ', 'Τρί', 'Τετ', 'Πέμ', 'Παρ', 'Σάβ'];
 
   const prevMonth = () => {
-    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1));
+    setCurrentMonth(prev => {
+      const year = prev.getUTCFullYear();
+      const month = prev.getUTCMonth();
+      return new Date(Date.UTC(year, month - 1, 1));
+    });
   };
 
   const nextMonth = () => {
-    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1));
+    setCurrentMonth(prev => {
+      const year = prev.getUTCFullYear();
+      const month = prev.getUTCMonth();
+      return new Date(Date.UTC(year, month + 1, 1));
+    });
   };
 
   const goToToday = () => {
-    setCurrentMonth(new Date());
+    setCurrentMonth(getTodayUTC());
   };
 
   const resetForm = () => {
@@ -138,6 +176,22 @@ function EventsTab() {
   const addRecipeToEvent = () => {
     if (!tempRecipe.recipe_id || tempRecipe.servings <= 0) {
       showToast('Επιλέξτε συνταγή και μερίδες', 'warning');
+      return;
+    }
+
+    // Validate price_override
+    if (
+      tempRecipe.price_override !== undefined &&
+      tempRecipe.price_override !== null &&
+      (isNaN(tempRecipe.price_override) || tempRecipe.price_override < 0)
+    ) {
+      showToast('Η τιμή/άτομο πρέπει να είναι μη αρνητικός αριθμός.', 'warning');
+      return;
+    }
+
+    // Prevent duplicate recipe references
+    if ((formData.recipes || []).some(r => r.recipe_id === tempRecipe.recipe_id)) {
+      showToast('Η συνταγή έχει ήδη προστεθεί στο event.', 'warning');
       return;
     }
 
@@ -249,7 +303,7 @@ function EventsTab() {
   };
 
   const handleExportPdf = async (evt: Event) => {
-    const totals = calculateEventTotals(evt);
+    const totals = sharedCalculateEventTotals(evt, recipes, ingredients, settings);
     if (!settings) {
       showToast('Δεν υπάρχουν ρυθμίσεις', 'warning');
       return;
@@ -277,7 +331,7 @@ function EventsTab() {
         guests: evt.guests,
         menu_items: evt.recipes.map(er => {
           const recipe = recipes.find(r => r.id === er.recipe_id);
-          const pricing = recipe ? getRecipePricing(recipe) : { pricePerServing: 0 };
+          const pricing = recipe ? sharedGetRecipePricing(recipe, ingredients, settings) : { pricePerServing: 0 };
           const pricePerServing = er.price_override ?? pricing.pricePerServing;
           return {
             name: er.recipe_name || 'Unknown',
@@ -308,15 +362,33 @@ function EventsTab() {
     }
   };
 
-  const filteredEvents = events.filter(evt => {
-    const matchesSearch = searchQuery === '' ||
-      evt.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (evt.client_name && evt.client_name.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (evt.event_location && evt.event_location.toLowerCase().includes(searchQuery.toLowerCase()));
+  // Filter events
+  const filteredEvents = useMemo(() => {
+    return events.filter(evt => {
+      const matchesSearch = searchQuery === '' ||
+        evt.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (evt.client_name && evt.client_name.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (evt.event_location && evt.event_location.toLowerCase().includes(searchQuery.toLowerCase()));
+      const matchesStatus = statusFilter === '' || evt.status === statusFilter;
+      return matchesSearch && matchesStatus;
+    });
+  }, [events, searchQuery, statusFilter]);
 
-    const matchesStatus = statusFilter === '' || evt.status === statusFilter;
-
-    return matchesSearch && matchesStatus;
+  // Pagination hook
+  const {
+    currentPageData: paginatedEvents,
+    currentPage,
+    totalPages,
+    pageSize,
+    pageSizeOptions,
+    rangeDisplay,
+    isFirstPage,
+    isLastPage,
+    goToPage,
+    setPageSize,
+  } = usePagination(filteredEvents, {
+    initialPageSize: 10,
+    pageSizeOptions: [5, 10, 20, 50],
   });
 
   // Use shared cost calculations
@@ -475,7 +547,7 @@ function EventsTab() {
                 type="number"
                 min="1"
                 value={formData.guests}
-                onChange={(e) => setFormData({ ...formData, guests: parseInt(e.target.value) || 1 })}
+                onChange={(e) => safeNumberInput(e, v => setFormData({ ...formData, guests: v }), { min: 1, fallback: 1 })}
               />
             </div>
             <div className="form-group">
@@ -498,7 +570,7 @@ function EventsTab() {
                 type="number"
                 min="0"
                 value={formData.staff_count}
-                onChange={(e) => setFormData({ ...formData, staff_count: parseInt(e.target.value) || 0 })}
+                onChange={(e) => safeNumberInput(e, v => setFormData({ ...formData, staff_count: v }), { min: 0, fallback: 0 })}
               />
             </div>
             <div className="form-group">
@@ -508,7 +580,7 @@ function EventsTab() {
                 min="0"
                 step="0.5"
                 value={formData.staff_hours}
-                onChange={(e) => setFormData({ ...formData, staff_hours: parseFloat(e.target.value) || 0 })}
+                onChange={(e) => safeNumberInput(e, v => setFormData({ ...formData, staff_hours: v }), { min: 0, fallback: 0 })}
               />
             </div>
             <div className="form-group checkbox">
@@ -529,7 +601,7 @@ function EventsTab() {
                 min="0"
                 step="0.1"
                 value={formData.transport_km}
-                onChange={(e) => setFormData({ ...formData, transport_km: parseFloat(e.target.value) || 0 })}
+                onChange={(e) => safeNumberInput(e, v => setFormData({ ...formData, transport_km: v }), { min: 0, fallback: 0 })}
               />
             </div>
             <div className="form-group">
@@ -539,7 +611,7 @@ function EventsTab() {
                 min="0"
                 step="1"
                 value={formData.equipment_cost}
-                onChange={(e) => setFormData({ ...formData, equipment_cost: parseFloat(e.target.value) || 0 })}
+                onChange={(e) => safeNumberInput(e, v => setFormData({ ...formData, equipment_cost: v }), { min: 0, fallback: 0 })}
               />
             </div>
             <div className="form-group" style={{ flex: 1.5 }}>
@@ -592,14 +664,14 @@ function EventsTab() {
                 step="1"
                 placeholder="Μερίδες"
                 value={tempRecipe.servings}
-                onChange={(e) => setTempRecipe({ ...tempRecipe, servings: parseInt(e.target.value) || 1 })}
+                onChange={(e) => safeNumberInput(e, v => setTempRecipe({ ...tempRecipe, servings: v }), { min: 1, fallback: 1 })}
               />
               <input
                 type="number"
                 step="0.1"
                 placeholder="Τιμή/άτομο (προαιρετικό)"
                 value={tempRecipe.price_override || ''}
-                onChange={(e) => setTempRecipe({ ...tempRecipe, price_override: e.target.value === '' ? null : parseFloat(e.target.value) || 0 })}
+                onChange={(e) => safeNumberInput(e, v => setTempRecipe({ ...tempRecipe, price_override: v }), { min: 0, fallback: 0 })}
               />
               <button type="button" className="btn-icon" onClick={addRecipeToEvent}>➕</button>
             </div>
@@ -636,7 +708,7 @@ function EventsTab() {
         <div className="calendar-container">
           <div className="calendar-header">
             <button className="btn-icon" onClick={prevMonth}>◀</button>
-            <h3>{monthNames[currentMonth.getMonth()]} {currentMonth.getFullYear()}</h3>
+            <h3>{monthNames[currentMonth.getUTCMonth()]} {currentMonth.getUTCFullYear()}</h3>
             <button className="btn-icon" onClick={nextMonth}>▶</button>
             <button className="btn-secondary" onClick={goToToday}>Σήμερα</button>
           </div>
@@ -661,11 +733,9 @@ function EventsTab() {
               for (let day = 1; day <= daysInMonth; day++) {
                 const dateKey = formatDateKey(year, month, day);
                 const dayEvents = getEventsForDate(dateKey);
-                const isToday = dateKey === formatDateKey(
-                  new Date().getFullYear(),
-                  new Date().getMonth(),
-                  new Date().getDate()
-                );
+                // Always compare using UTC today
+                const todayKey = toISODate(getTodayUTC());
+                const isToday = dateKey === todayKey;
                 
                 days.push(
                   <div 
@@ -700,95 +770,112 @@ function EventsTab() {
 
       {/* List View */}
       {viewMode === 'list' && (
-        <div className="events-grid">
-        {filteredEvents.map(evt => {
-          const totals = calculateEventTotals(evt);
-          return (
-            <div key={evt.id} className="event-card card">
-              <div className="event-header">
-                <div>
-                  <h3>{evt.name}</h3>
-                  <div className="event-meta">
-                    {evt.event_date && <span>📅 {evt.event_date}</span>}
-                    {evt.event_location && <span>📍 {evt.event_location}</span>}
-                    {evt.client_name && <span>👤 {evt.client_name}</span>}
-                  </div>
-                </div>
-                <span className={`status-pill status-${evt.status}`}>
-                  {EVENT_STATUS_LABELS[evt.status as EventStatus]}
-                </span>
-              </div>
-
-              <div className="event-body">
-                <div className="event-info-row">
-                  <span>👥 {evt.guests} άτομα</span>
-                  <span>🧾 Mode: {evt.pricing_mode === 'per_person' ? 'per person' : 'per event'}</span>
-                  <span>🚚 {evt.transport_km} km</span>
-                </div>
-
-                <div className="event-recipes">
-                  <h4>Μενού</h4>
-                  {evt.recipes.length === 0 && <p className="empty-state">Προσθέστε συνταγές για να κοστολογήσετε</p>}
-                  {evt.recipes.map((er) => {
-                    const recipe = recipes.find(r => r.id === er.recipe_id);
-                    if (!recipe) return null;
-                    const pricing = getRecipePricing(recipe);
-                    const pricePerServing = er.price_override ?? pricing.pricePerServing;
-                    const lineTotal = pricePerServing * er.servings;
-                    return (
-                      <div key={er.id || `${er.recipe_id}-${er.servings}`} className="event-recipe-row">
-                        <div>
-                          <div className="event-recipe-name">{recipe.name}</div>
-                          <small>{er.servings} σερβ. · {er.price_override ? 'Προσαρμ.' : 'Αυτόμ.'} τιμή</small>
-                        </div>
-                        <div className="event-recipe-price">{lineTotal.toFixed(2)} €</div>
+        <>
+          <div className="events-grid">
+            {paginatedEvents.map(evt => {
+              const totals = calculateEventTotals(evt);
+              return (
+                <div key={evt.id} className="event-card card">
+                  <div className="event-header">
+                    <div>
+                      <h3>{evt.name}</h3>
+                      <div className="event-meta">
+                        {evt.event_date && <span>📅 {evt.event_date}</span>}
+                        {evt.event_location && <span>📍 {evt.event_location}</span>}
+                        {evt.client_name && <span>👤 {evt.client_name}</span>}
                       </div>
-                    );
-                  })}
-                </div>
+                    </div>
+                    <span className={`status-pill status-${evt.status}`}>
+                      {EVENT_STATUS_LABELS[evt.status as EventStatus]}
+                    </span>
+                  </div>
 
-                <div className="event-summary">
-                  <div className="summary-item">
-                    <span>Τιμή/άτομο</span>
-                    <strong>{totals.perGuest.toFixed(2)} €</strong>
+                  <div className="event-body">
+                    <div className="event-info-row">
+                      <span>👥 {evt.guests} άτομα</span>
+                      <span>🧾 Mode: {evt.pricing_mode === 'per_person' ? 'per person' : 'per event'}</span>
+                      <span>🚚 {evt.transport_km} km</span>
+                    </div>
+
+                    <div className="event-recipes">
+                      <h4>Μενού</h4>
+                      {evt.recipes.length === 0 && <p className="empty-state">Προσθέστε συνταγές για να κοστολογήσετε</p>}
+                      {evt.recipes.map((er) => {
+                        const recipe = recipes.find(r => r.id === er.recipe_id);
+                        if (!recipe) return null;
+                        const pricing = getRecipePricing(recipe);
+                        const pricePerServing = er.price_override ?? pricing.pricePerServing;
+                        const lineTotal = pricePerServing * er.servings;
+                        return (
+                          <div key={er.id || `${er.recipe_id}-${er.servings}`} className="event-recipe-row">
+                            <div>
+                              <div className="event-recipe-name">{recipe.name}</div>
+                              <small>{er.servings} σερβ. · {er.price_override ? 'Προσαρμ.' : 'Αυτόμ.'} τιμή</small>
+                            </div>
+                            <div className="event-recipe-price">{lineTotal.toFixed(2)} €</div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <div className="event-summary">
+                      <div className="summary-item">
+                        <span>Τιμή/άτομο</span>
+                        <strong>{totals.perGuest.toFixed(2)} €</strong>
+                      </div>
+                      <div className="summary-item">
+                        <span>Σύνολο Event</span>
+                        <strong>{totals.total.toFixed(2)} €</strong>
+                      </div>
+                      <div className="summary-item subtle">
+                        <span>Προσωπικό/Μεταφορά/Εξοπλισμός</span>
+                        <strong>{(totals.staffCost + totals.transportCost + totals.equipmentCost).toFixed(2)} €</strong>
+                      </div>
+                      <div className="summary-item profit">
+                        <span>Κέρδος</span>
+                        <strong>{totals.profitMargin.toFixed(1)}%</strong>
+                      </div>
+                    </div>
                   </div>
-                  <div className="summary-item">
-                    <span>Σύνολο Event</span>
-                    <strong>{totals.total.toFixed(2)} €</strong>
-                  </div>
-                  <div className="summary-item subtle">
-                    <span>Προσωπικό/Μεταφορά/Εξοπλισμός</span>
-                    <strong>{(totals.staffCost + totals.transportCost + totals.equipmentCost).toFixed(2)} €</strong>
-                  </div>
-                  <div className="summary-item profit">
-                    <span>Κέρδος</span>
-                    <strong>{totals.profitMargin.toFixed(1)}%</strong>
+
+                  <div className="card-actions">
+                    <button className="btn-icon pdf" onClick={() => handleExportPdf(evt)} title="Export PDF">📄</button>
+                    <select
+                      value={evt.status}
+                      onChange={(e) => handleStatusChange(evt.id!, e.target.value as EventStatus)}
+                      className="status-select"
+                    >
+                      {EVENT_STATUSES.map(stat => (
+                        <option key={stat} value={stat}>{EVENT_STATUS_LABELS[stat]}</option>
+                      ))}
+                    </select>
+                    <button className="btn-icon copy" onClick={() => handleDuplicateEvent(evt.id!)} title="Αντιγραφή">📋</button>
+                    <button className="btn-secondary" onClick={() => handleEdit(evt)}>✏️ Επεξεργασία</button>
+                    <button className="btn-danger" onClick={() => handleDelete(evt.id!)}>🗑️</button>
                   </div>
                 </div>
-              </div>
-
-              <div className="card-actions">
-                <button className="btn-icon pdf" onClick={() => handleExportPdf(evt)} title="Export PDF">📄</button>
-                <select
-                  value={evt.status}
-                  onChange={(e) => handleStatusChange(evt.id!, e.target.value as EventStatus)}
-                  className="status-select"
-                >
-                  {EVENT_STATUSES.map(stat => (
-                    <option key={stat} value={stat}>{EVENT_STATUS_LABELS[stat]}</option>
-                  ))}
-                </select>
-                <button className="btn-icon copy" onClick={() => handleDuplicateEvent(evt.id!)} title="Αντιγραφή">📋</button>
-                <button className="btn-secondary" onClick={() => handleEdit(evt)}>✏️ Επεξεργασία</button>
-                <button className="btn-danger" onClick={() => handleDelete(evt.id!)}>🗑️</button>
-              </div>
-            </div>
-          );
-        })}
-        {filteredEvents.length === 0 && !loading && (
-          <p className="empty-state">Δεν υπάρχουν events με αυτά τα κριτήρια</p>
-        )}
-        </div>
+              );
+            })}
+            {filteredEvents.length === 0 && !loading && (
+              <p className="empty-state">Δεν υπάρχουν events με αυτά τα κριτήρια</p>
+            )}
+          </div>
+          
+          {/* Pagination */}
+          {filteredEvents.length > 0 && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              pageSize={pageSize}
+              pageSizeOptions={pageSizeOptions}
+              rangeDisplay={rangeDisplay}
+              isFirstPage={isFirstPage}
+              isLastPage={isLastPage}
+              onPageChange={goToPage}
+              onPageSizeChange={setPageSize}
+            />
+          )}
+        </>
       )}
     </>
   );

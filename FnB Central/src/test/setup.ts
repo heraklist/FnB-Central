@@ -1,17 +1,16 @@
-import '@testing-library/jest-dom';
 import { vi } from 'vitest';
 
-// Mock Tauri APIs for testing
+// 1. Δημιουργία και εξαγωγή του mockInvoke
+export const mockInvoke = vi.fn();
+
+// 2. Mocking του Tauri API global
 vi.mock('@tauri-apps/api/core', () => ({
-  invoke: vi.fn(),
+  invoke: (...args: any[]) => mockInvoke(...args),
 }));
 
-vi.mock('@tauri-apps/plugin-dialog', () => ({
-  open: vi.fn(),
-  save: vi.fn(),
-}));
-
-vi.mock('@tauri-apps/plugin-fs', () => ({
-  readTextFile: vi.fn(),
-  writeTextFile: vi.fn(),
-}));
+import '@testing-library/jest-dom/vitest';
+import { cleanup } from '@testing-library/react';
+import { afterEach } from 'vitest';
+afterEach(() => {
+  cleanup();
+});

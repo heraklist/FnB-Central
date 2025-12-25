@@ -97,11 +97,14 @@ pub fn update_ingredient(state: State<DbState>, ingredient: Ingredient) -> Resul
     let id = ingredient.id.ok_or("Λείπει το ID του υλικού")?;
 
     // Record price history if price changed
-    let old_price: f64 = conn
-        .query_row("SELECT price FROM ingredients WHERE id = ?1", [id], |row| {
-            row.get(0)
-        })
-        .unwrap_or(0.0);
+    let old_price: f64 = match conn.query_row("SELECT price FROM ingredients WHERE id = ?1", [id], |row| row.get(0)) {
+        Ok(val) => val,
+        Err(rusqlite::Error::QueryReturnedNoRows) => 0.0,
+        Err(e) => {
+            eprintln!("Warning: Αποτυχία ανάκτησης προηγούμενης τιμής υλικού: {}", e);
+            0.0
+        }
+    };
 
     let affected = conn
         .execute(
@@ -133,10 +136,12 @@ pub fn update_ingredient(state: State<DbState>, ingredient: Ingredient) -> Resul
 
     // Record price change if different
     if (old_price - ingredient.price).abs() > 0.001 {
-        conn.execute(
+        if let Err(e) = conn.execute(
             "INSERT INTO ingredient_price_history (ingredient_id, price, notes) VALUES (?1, ?2, ?3)",
             params![id, ingredient.price, "Αυτόματη καταγραφή"]
-        ).ok();
+        ) {
+            eprintln!("Warning: Αποτυχία καταγραφής ιστορικού τιμών: {}", e);
+        }
     }
 
     Ok(())
