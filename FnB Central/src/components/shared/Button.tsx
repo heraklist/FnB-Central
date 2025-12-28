@@ -16,6 +16,16 @@ interface ButtonProps {
  * Reusable Button component with variants and sizes
  * Supports primary, secondary, danger, success, and icon variants
  */
+const variantClasses = {
+  primary: 'btn-primary',
+  secondary: 'btn-secondary',
+  success: 'btn-success',
+  warning: 'btn-warning',
+  danger: 'btn-danger',
+  info: 'btn-info',
+  icon: 'btn-icon',
+};
+
 export default function Button({
   variant = 'primary',
   size = 'md',
@@ -27,9 +37,16 @@ export default function Button({
   className = '',
   title,
 }: ButtonProps) {
-  const variantClass = `btn-${variant}`;
+  const variantClass = variantClasses[variant] || variantClasses.primary;
   const sizeClass = size !== 'md' ? `btn-${size}` : '';
-  const classes = `${variantClass} ${sizeClass} ${className}`.trim();
+  const classes = [
+    variantClass,
+    sizeClass,
+    'flex items-center gap-2',
+    disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
+    'transition-all duration-150',
+    className
+  ].filter(Boolean).join(' ');
 
   return (
     <button
@@ -38,13 +55,6 @@ export default function Button({
       disabled={disabled}
       className={classes}
       title={title}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '0.5rem',
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        opacity: disabled ? 0.6 : 1,
-      }}
     >
       {icon && <span>{icon}</span>}
       {children}

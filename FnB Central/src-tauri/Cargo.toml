@@ -9,17 +9,22 @@ edition = "2021"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
 tauri-plugin-shell = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-rusqlite = { version = "0.32", features = ["bundled"] }
+rusqlite = { version = "0.32", features = ["bundled-sqlcipher-vendored-openssl"] }
 chrono = { version = "0.4", features = ["serde"] }
 printpdf = "0.7"
 tokio = { version = "1", features = ["full"] }
 base64 = "0.21"
+rand = "0.8"
+
+[dev-dependencies]
+tempfile = "3"
 
 [profile.dev]
 debug = 0

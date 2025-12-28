@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cargo test:*)",
+      "Bash(npx tsc:*)",
+      "Bash(cat:*)",
+      "Bash(node --version)",
+      "Bash(npm:*)",
+      "Bash(rustc:*)",
+      "Bash(cargo:*)",
+      "Bash(ls:*)"
+    ]
+  }
+}

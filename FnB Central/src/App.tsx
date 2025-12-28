@@ -61,90 +61,137 @@ function App() {
   }, []);
 
   return (
-    <div className="app-container">
-      {/* Sidebar */}
-      <aside className="sidebar">
-        <div className="sidebar-header">
-          <span className="logo">🍳</span>
-          <h1>FnB Cost</h1>
-        </div>
-        
-        {/* Mode Indicator - now reactive to settings */}
-        <div className={`mode-indicator mode-${currentMode}`}>
-          <span className="mode-label">MODE:</span>
-          <span className="mode-value">{MODE_LABELS[currentMode]}</span>
-        </div>
-        
-        <nav className="sidebar-nav">
-          <button 
-            className={`nav-item ${activeTab === 'recipes' ? 'active' : ''}`}
-            onClick={() => handleTabChange('recipes')}
-          >
-            <span className="nav-icon">📖</span>
-            <span className="nav-label">Συνταγές</span>
-            <span className="nav-badge">{counts.recipes}</span>
-          </button>
-
-          <button 
-            className={`nav-item ${activeTab === 'events' ? 'active' : ''}`}
-            onClick={() => handleTabChange('events')}
-          >
-            <span className="nav-icon">🎪</span>
-            <span className="nav-label">Events</span>
-            <span className="nav-badge">{counts.events}</span>
-          </button>
-          
-          <button 
-            className={`nav-item ${activeTab === 'ingredients' ? 'active' : ''}`}
-            onClick={() => handleTabChange('ingredients')}
-          >
-            <span className="nav-icon">📦</span>
-            <span className="nav-label">Υλικά</span>
-            <span className="nav-badge">{counts.ingredients}</span>
-          </button>
-          
-          <button 
-            className={`nav-item ${activeTab === 'reports' ? 'active' : ''}`}
-            onClick={() => handleTabChange('reports')}
-          >
-            <span className="nav-icon">📊</span>
-            <span className="nav-label">Αναφορές</span>
-          </button>
-          
-          <button 
-            className={`nav-item ${activeTab === 'settings' ? 'active' : ''}`}
-            onClick={() => handleTabChange('settings')}
-          >
-            <span className="nav-icon">⚙️</span>
-            <span className="nav-label">Ρυθμίσεις</span>
-          </button>
+    <>
+      <a href="#main-content" className="skip-link">Μετάβαση στο περιεχόμενο</a>
+      <div className="app-container">
+        {/* Top Navigation Bar */}
+        <nav className="top-nav" role="tablist" aria-label="Κύρια πλοήγηση">
+          <div className="nav-brand">
+            <span className="logo">🍳</span>
+            <h1>FnB Cost</h1>
+          </div>
+          <div className="nav-tabs">
+            <button
+              role="tab"
+              aria-selected={activeTab === 'ingredients'}
+              aria-controls="panel-ingredients"
+              id="tab-ingredients"
+              className={`nav-item ${activeTab === 'ingredients' ? 'active' : ''}`}
+              onClick={() => handleTabChange('ingredients')}
+            >
+              <span className="nav-icon">📦</span>
+              <span className="nav-label">Υλικά</span>
+              <span className="nav-badge">{counts.ingredients}</span>
+            </button>
+            <button
+              role="tab"
+              aria-selected={activeTab === 'recipes'}
+              aria-controls="panel-recipes"
+              id="tab-recipes"
+              className={`nav-item ${activeTab === 'recipes' ? 'active' : ''}`}
+              onClick={() => handleTabChange('recipes')}
+            >
+              <span className="nav-icon">📖</span>
+              <span className="nav-label">Συνταγές</span>
+              <span className="nav-badge">{counts.recipes}</span>
+            </button>
+            <button
+              role="tab"
+              aria-selected={activeTab === 'events'}
+              aria-controls="panel-events"
+              id="tab-events"
+              className={`nav-item ${activeTab === 'events' ? 'active' : ''}`}
+              onClick={() => handleTabChange('events')}
+            >
+              <span className="nav-icon">🎪</span>
+              <span className="nav-label">Events</span>
+              <span className="nav-badge">{counts.events}</span>
+            </button>
+            <button
+              role="tab"
+              aria-selected={activeTab === 'reports'}
+              aria-controls="panel-reports"
+              id="tab-reports"
+              className={`nav-item ${activeTab === 'reports' ? 'active' : ''}`}
+              onClick={() => handleTabChange('reports')}
+            >
+              <span className="nav-icon">📊</span>
+              <span className="nav-label">Αναφορές</span>
+            </button>
+            <button
+              role="tab"
+              aria-selected={activeTab === 'settings'}
+              aria-controls="panel-settings"
+              id="tab-settings"
+              className={`nav-item ${activeTab === 'settings' ? 'active' : ''}`}
+              onClick={() => handleTabChange('settings')}
+            >
+              <span className="nav-icon">⚙️</span>
+              <span className="nav-label">Ρυθμίσεις</span>
+            </button>
+          </div>
+          <div className="mode-indicator">
+            <span className="mode-label">MODE:</span>
+            <span className="mode-value">{MODE_LABELS[currentMode]}</span>
+          </div>
         </nav>
 
-        <div className="sidebar-footer">
-          <div className="app-version">v1.0.1</div>
-        </div>
-      </aside>
-
-      {/* Main Content */}
-      <main className="main-content">
+        {/* Main Content */}
+        <main className="main-content" id="main-content">
         <header className="content-header">
           <h2>{TAB_TITLES[activeTab]}</h2>
         </header>
 
         <div className="content-body">
           <Suspense fallback={<TabLoader />}>
-            {activeTab === 'ingredients' && <IngredientsTab />}
-            {activeTab === 'events' && <EventsTab />}
-            {activeTab === 'reports' && <ReportsTab />}
-            {activeTab === 'recipes' && <RecipesTab />}
-            {activeTab === 'settings' && <SettingsTab />}
+            <div
+              role="tabpanel"
+              id="panel-ingredients"
+              aria-labelledby="tab-ingredients"
+              hidden={activeTab !== 'ingredients'}
+            >
+              {activeTab === 'ingredients' && <IngredientsTab />}
+            </div>
+            <div
+              role="tabpanel"
+              id="panel-recipes"
+              aria-labelledby="tab-recipes"
+              hidden={activeTab !== 'recipes'}
+            >
+              {activeTab === 'recipes' && <RecipesTab />}
+            </div>
+            <div
+              role="tabpanel"
+              id="panel-events"
+              aria-labelledby="tab-events"
+              hidden={activeTab !== 'events'}
+            >
+              {activeTab === 'events' && <EventsTab />}
+            </div>
+            <div
+              role="tabpanel"
+              id="panel-reports"
+              aria-labelledby="tab-reports"
+              hidden={activeTab !== 'reports'}
+            >
+              {activeTab === 'reports' && <ReportsTab />}
+            </div>
+            <div
+              role="tabpanel"
+              id="panel-settings"
+              aria-labelledby="tab-settings"
+              hidden={activeTab !== 'settings'}
+            >
+              {activeTab === 'settings' && <SettingsTab />}
+            </div>
           </Suspense>
         </div>
       </main>
 
       {/* Undo Toast Notification */}
       <UndoToast />
-    </div>
+      </div>
+    </>
   );
 }
 

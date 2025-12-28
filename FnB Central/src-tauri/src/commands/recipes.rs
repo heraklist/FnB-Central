@@ -105,6 +105,11 @@ pub fn get_recipe(state: State<DbState>, id: i64) -> Result<Recipe, String> {
 
 #[tauri::command]
 pub fn create_recipe(state: State<DbState>, recipe: Recipe) -> Result<i64, String> {
+    // Backend validation: must have at least one ingredient
+    if recipe.ingredients.is_empty() {
+        return Err("Η συνταγή πρέπει να έχει τουλάχιστον ένα υλικό".to_string());
+    }
+
     let mut conn = state.0.lock().map_err(|e| e.to_string())?;
 
     // Start transaction for atomicity
@@ -170,20 +175,49 @@ pub fn update_recipe(state: State<DbState>, recipe: Recipe) -> Result<(), String
     )
     .map_err(|e| format!("Σφάλμα ενημέρωσης: {}", e))?;
 
-    // Delete old ingredients and insert new
-    tx.execute(
-        "DELETE FROM recipe_ingredients WHERE recipe_id = ?1",
-        params![id],
-    )
-    .map_err(|e| e.to_string())?;
+    // Differential update των recipe_ingredients
+    // 1. Φέρε τα υπάρχοντα ingredients για το recipe
+    {
+        let mut stmt = tx
+            .prepare("SELECT ingredient_id FROM recipe_ingredients WHERE recipe_id = ?1")
+            .map_err(|e| e.to_string())?;
+        let existing: Vec<i64> = stmt
+            .query_map(params![id], |row| row.get(0))
+            .map_err(|e| e.to_string())?
+            .filter_map(Result::ok)
+            .collect();
 
-    for ing in &recipe.ingredients {
-        tx.execute(
-            "INSERT INTO recipe_ingredients (recipe_id, ingredient_id, quantity, unit) 
-             VALUES (?1, ?2, ?3, ?4)",
-            params![id, ing.ingredient_id, ing.quantity, ing.unit],
-        )
-        .map_err(|e| format!("Σφάλμα προσθήκης υλικού: {}", e))?;
+        let new_ids: Vec<i64> = recipe
+            .ingredients
+            .iter()
+            .map(|ri| ri.ingredient_id)
+            .collect();
+
+        // Ingredients που πρέπει να διαγραφούν
+        for &old_id in existing.iter().filter(|id| !new_ids.contains(id)) {
+            tx.execute(
+                "DELETE FROM recipe_ingredients WHERE recipe_id = ?1 AND ingredient_id = ?2",
+                params![id, old_id],
+            )
+            .map_err(|e| e.to_string())?;
+        }
+
+        // Ingredients που πρέπει να προστεθούν ή να ενημερωθούν
+        for ing in &recipe.ingredients {
+            if existing.contains(&ing.ingredient_id) {
+                // UPDATE
+                tx.execute(
+                    "UPDATE recipe_ingredients SET quantity = ?1, unit = ?2 WHERE recipe_id = ?3 AND ingredient_id = ?4",
+                    params![ing.quantity, ing.unit, id, ing.ingredient_id],
+                ).map_err(|e| e.to_string())?;
+            } else {
+                // INSERT
+                tx.execute(
+                    "INSERT INTO recipe_ingredients (recipe_id, ingredient_id, quantity, unit) VALUES (?1, ?2, ?3, ?4)",
+                    params![id, ing.ingredient_id, ing.quantity, ing.unit],
+                ).map_err(|e| e.to_string())?;
+            }
+        }
     }
 
     // Commit transaction

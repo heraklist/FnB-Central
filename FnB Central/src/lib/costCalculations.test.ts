@@ -128,8 +128,8 @@ describe('convertQuantity', () => {
     expect(convertQuantity(0.5, 'L', 'ml')).toBe(500);
   });
 
-  it('should return original quantity for unknown conversions', () => {
-    expect(convertQuantity(100, 'τεμ', 'kg')).toBe(100);
+  it('should return null for incompatible unit conversions', () => {
+    expect(convertQuantity(100, 'τεμ', 'kg')).toBe(null);
   });
 });
 

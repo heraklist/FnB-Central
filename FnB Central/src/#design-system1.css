@@ -1,0 +1,331 @@
+/* ============================================ */
+/* DESIGN SYSTEM - FnB Full Cost Calculator   */
+/* ============================================ */
+/* Version: 1.0                                */
+/* Created: 2025-12-25                         */
+/* Description: Comprehensive design tokens    */
+/* ============================================ */
+
+:root {
+  /* ============================================ */
+  /* COLOR PALETTE */
+  /* ============================================ */
+
+  /* Backgrounds */
+  --bg-darkest: #0f0f1a;
+  --bg-dark: #1a1a2e;
+  --bg-medium: #16213e;
+  --bg-light: #1f1f2e;
+  --bg-card: #1f4068;
+  --bg-overlay: rgba(0, 0, 0, 0.7);
+  --bg-primary: #1a1a2e;
+  --bg-secondary: #16213e;
+  --bg-tertiary: #1f1f2e;
+
+  /* Text Colors */
+  --text-primary: #e2e8f0;
+  --text-secondary: #a0aec0;
+  --text-tertiary: #718096;
+  --text-muted: #4a5568;
+  --text-accent: #ffd43b;
+  --text-white: #ffffff;
+
+  /* Brand Colors */
+  --brand-primary: #667eea;
+  --brand-primary-dark: #764ba2;
+  --brand-secondary: #4299e1;
+  --brand-secondary-dark: #3182ce;
+  --brand-tertiary: #9f7aea;
+  --brand-tertiary-dark: #805ad5;
+
+  /* Semantic Colors */
+  --success: #38a169;
+  --success-dark: #2f855a;
+  --success-light: #68d391;
+  --warning: #ed8936;
+  --warning-dark: #dd6b20;
+  --warning-light: #f6ad55;
+  --danger: #e53e3e;
+  --danger-dark: #c53030;
+  --danger-light: #fc8181;
+  --info: #38b2ac;
+  --info-dark: #319795;
+  --info-light: #4fd1c5;
+
+  /* Borders & Dividers */
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --border-light: rgba(255, 255, 255, 0.1);
+  --border-medium: #2d3748;
+  --border-strong: #3d3d5c;
+  --border-accent: #667eea;
+
+  /* ============================================ */
+  /* SPACING SCALE (8px base) */
+  /* ============================================ */
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* Semantic spacing */
+  --space-xs: var(--space-1);
+  --space-sm: var(--space-2);
+  --space-md: var(--space-3);
+  --space-lg: var(--space-4);
+  --space-xl: var(--space-5);
+  --space-2xl: var(--space-6);
+  --space-3xl: var(--space-8);
+
+  /* ============================================ */
+  /* TYPOGRAPHY SCALE */
+  /* ============================================ */
+
+  /* Font Sizes */
+  --font-xs: 11px;
+  --font-sm: 12px;
+  --font-base: 14px;
+  --font-md: 16px;
+  --font-lg: 18px;
+  --font-xl: 22px;
+  --font-2xl: 28px;
+  --font-3xl: 36px;
+  --font-4xl: 48px;
+
+  /* Font Weights */
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Line Heights */
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.75;
+
+  /* Letter Spacing */
+  --letter-spacing-tight: -0.02em;
+  --letter-spacing-normal: 0;
+  --letter-spacing-wide: 0.05em;
+
+  /* ============================================ */
+  /* BORDER RADIUS */
+  /* ============================================ */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-full: 9999px;
+
+  /* ============================================ */
+  /* SHADOWS */
+  /* ============================================ */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.15);
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.4);
+  --shadow-xl: 0 12px 24px rgba(0, 0, 0, 0.5);
+  --shadow-2xl: 0 20px 40px rgba(0, 0, 0, 0.6);
+
+  /* Glow shadows */
+  --shadow-glow-primary: 0 0 20px rgba(102, 126, 234, 0.3);
+  --shadow-glow-success: 0 0 20px rgba(56, 161, 105, 0.3);
+  --shadow-glow-danger: 0 0 20px rgba(229, 62, 62, 0.3);
+  --shadow-glow-warning: 0 0 20px rgba(237, 137, 54, 0.3);
+
+  /* ============================================ */
+  /* TRANSITIONS */
+  /* ============================================ */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slower: 500ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Easing functions */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ============================================ */
+  /* Z-INDEX SCALE */
+  /* ============================================ */
+  --z-base: 0;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-fixed: 300;
+  --z-overlay: 500;
+  --z-modal: 1000;
+  --z-toast: 9999;
+
+  /* ============================================ */
+  /* GRADIENTS */
+  /* ============================================ */
+  --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --gradient-secondary: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+  --gradient-tertiary: linear-gradient(135deg, #9f7aea 0%, #805ad5 100%);
+  --gradient-success: linear-gradient(135deg, #38a169 0%, #2f855a 100%);
+  --gradient-warning: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+  --gradient-danger: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+  --gradient-info: linear-gradient(135deg, #38b2ac 0%, #319795 100%);
+
+  /* Background gradients */
+  --gradient-bg-card: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  --gradient-bg-sidebar: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+  --gradient-bg-dark: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+}
+
+/* ============================================ */
+/* TYPOGRAPHY SYSTEM */
+/* ============================================ */
+
+h1, .h1 {
+  font-size: var(--font-3xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--text-accent);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+h2, .h2 {
+  font-size: var(--font-2xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  color: var(--text-accent);
+}
+
+h3, .h3 {
+  font-size: var(--font-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-normal);
+  color: var(--text-accent);
+}
+
+h4, .h4 {
+  font-size: var(--font-lg);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-normal);
+  color: var(--text-primary);
+}
+
+/* ============================================ */
+/* GLASSMORPHISM EFFECTS */
+/* ============================================ */
+
+.glass {
+  background: rgba(31, 31, 46, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glass-strong {
+  background: rgba(30, 30, 46, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.card-glass {
+  background: rgba(31, 31, 46, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    var(--shadow-lg),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.card-glass:hover {
+  background: rgba(31, 31, 46, 0.8);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.modal-glass {
+  background: rgba(30, 30, 46, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* ============================================ */
+/* FOCUS STATES (ACCESSIBILITY) */
+/* ============================================ */
+
+*:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+
+/* ============================================ */
+/* SCROLLBAR STYLING */
+/* ============================================ */
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius-sm);
+  margin: 2px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gradient-primary);
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #7c8ef0 0%, #8659b5 100%);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(180deg, #5568d3 0%, #633895 100%);
+  background-clip: padding-box;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ============================================ */
+/* REDUCED MOTION SUPPORT */
+/* ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

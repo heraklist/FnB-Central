@@ -1,0 +1,683 @@
+/* ============================================ */
+/* ANIMATIONS - FnB Full Cost Calculator      */
+/* ============================================ */
+/* Version: 1.0                                */
+/* Created: 2025-12-25                         */
+/* Description: Keyframe animations & effects  */
+/* ============================================ */
+
+/* ============================================ */
+/* KEYFRAME ANIMATIONS */
+/* ============================================ */
+
+/* Fade In */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Fade Out */
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Slide In Right */
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Slide In Left */
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Slide In Up */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Slide In Down */
+@keyframes slideInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Scale In */
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Scale Out */
+@keyframes scaleOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+/* Shimmer Effect (for loading) */
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+/* Pulse */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+}
+
+/* Pulse Ring (for status dots) */
+@keyframes pulseRing {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(102, 126, 234, 0);
+  }
+}
+
+/* Success Pulse Ring */
+@keyframes pulseRingSuccess {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(56, 161, 105, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(56, 161, 105, 0);
+  }
+}
+
+/* Spin (for loading spinners) */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Bounce */
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* Shake (for errors) */
+@keyframes shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  10%, 30%, 50%, 70%, 90% {
+    transform: translateX(-5px);
+  }
+  20%, 40%, 60%, 80% {
+    transform: translateX(5px);
+  }
+}
+
+/* Rotate Border (animated gradient border) */
+@keyframes rotateBorder {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Glow Pulse */
+@keyframes glowPulse {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(102, 126, 234, 0.6);
+  }
+}
+
+/* Slide Down and Fade */
+@keyframes slideDownFade {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Slide Up and Fade */
+@keyframes slideUpFade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Expand */
+@keyframes expand {
+  from {
+    max-height: 0;
+    opacity: 0;
+  }
+  to {
+    max-height: 500px;
+    opacity: 1;
+  }
+}
+
+/* Collapse */
+@keyframes collapse {
+  from {
+    max-height: 500px;
+    opacity: 1;
+  }
+  to {
+    max-height: 0;
+    opacity: 0;
+  }
+}
+
+/* ============================================ */
+/* ANIMATION UTILITY CLASSES */
+/* ============================================ */
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s var(--ease-out);
+}
+
+.animate-fadeOut {
+  animation: fadeOut 0.3s var(--ease-in);
+}
+
+.animate-slideInRight {
+  animation: slideInRight 0.3s var(--ease-out);
+}
+
+.animate-slideInLeft {
+  animation: slideInLeft 0.3s var(--ease-out);
+}
+
+.animate-slideInUp {
+  animation: slideInUp 0.3s var(--ease-out);
+}
+
+.animate-slideInDown {
+  animation: slideInDown 0.3s var(--ease-out);
+}
+
+.animate-scaleIn {
+  animation: scaleIn 0.2s var(--ease-out);
+}
+
+.animate-scaleOut {
+  animation: scaleOut 0.2s var(--ease-in);
+}
+
+.animate-pulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+.animate-bounce {
+  animation: bounce 1s ease-in-out infinite;
+}
+
+.animate-shake {
+  animation: shake 0.5s ease-in-out;
+}
+
+/* ============================================ */
+/* COMPONENT ANIMATIONS */
+/* ============================================ */
+
+/* Recipe Cards - Staggered Fade In */
+.recipe-card {
+  animation: fadeIn 0.4s var(--ease-out);
+  animation-fill-mode: both;
+}
+
+.recipe-card:nth-child(1) { animation-delay: 0s; }
+.recipe-card:nth-child(2) { animation-delay: 0.05s; }
+.recipe-card:nth-child(3) { animation-delay: 0.1s; }
+.recipe-card:nth-child(4) { animation-delay: 0.15s; }
+.recipe-card:nth-child(5) { animation-delay: 0.2s; }
+.recipe-card:nth-child(6) { animation-delay: 0.25s; }
+.recipe-card:nth-child(7) { animation-delay: 0.3s; }
+.recipe-card:nth-child(8) { animation-delay: 0.35s; }
+
+/* Modal Animations */
+.modal-overlay {
+  animation: fadeIn 0.2s var(--ease-out);
+}
+
+.modal {
+  animation: scaleIn 0.3s var(--ease-out);
+}
+
+.modal.closing {
+  animation: scaleOut 0.2s var(--ease-in);
+}
+
+/* Toast Notifications */
+.toast {
+  animation: slideInRight 0.3s var(--ease-out);
+}
+
+.toast.removing {
+  animation: slideInRight 0.2s var(--ease-in) reverse;
+}
+
+/* Undo Toast - special animation */
+.undo-toast {
+  animation: slideInRight 0.3s var(--ease-out);
+}
+
+/* ============================================ */
+/* HOVER & INTERACTION ANIMATIONS */
+/* ============================================ */
+
+/* Sidebar Navigation Items */
+.nav-item {
+  transition: all var(--transition-base);
+}
+
+.nav-item:hover {
+  transform: translateX(4px);
+}
+
+/* Button Interactions */
+.btn-primary,
+.btn-success,
+.btn-warning,
+.btn-danger,
+.btn-info {
+  position: relative;
+  transition: all var(--transition-base);
+  overflow: hidden;
+}
+
+/* Ripple effect on click */
+.btn-primary::before,
+.btn-success::before,
+.btn-warning::before,
+.btn-danger::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.btn-primary:active::before,
+.btn-success:active::before,
+.btn-warning:active::before,
+.btn-danger:active::before {
+  width: 300px;
+  height: 300px;
+}
+
+/* Button hover states */
+.btn-primary:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow:
+    0 6px 20px rgba(102, 126, 234, 0.5),
+    0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+.btn-primary:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Card Hover Effects */
+.recipe-card,
+.card {
+  transition: all var(--transition-base);
+  position: relative;
+}
+
+.recipe-card:hover,
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    var(--shadow-xl),
+    0 0 0 1px rgba(102, 126, 234, 0.3);
+}
+
+/* Card glow effect on hover */
+.recipe-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: var(--gradient-primary);
+  border-radius: inherit;
+  opacity: 0;
+  z-index: -1;
+  filter: blur(12px);
+  transition: opacity var(--transition-base);
+}
+
+.recipe-card:hover::before {
+  opacity: 0.6;
+}
+
+/* ============================================ */
+/* INPUT ANIMATIONS */
+/* ============================================ */
+
+/* Input Focus Animation */
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  transform: scale(1.01);
+  transition: all var(--transition-base);
+}
+
+/* Search input focus */
+.search-input:focus {
+  transform: scale(1.01);
+  box-shadow:
+    0 0 0 3px rgba(102, 126, 234, 0.2),
+    inset 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* ============================================ */
+/* LOADING STATES */
+/* ============================================ */
+
+/* Loading Spinner */
+.spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+.spinner-lg {
+  width: 40px;
+  height: 40px;
+  border-width: 3px;
+}
+
+.spinner-sm {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+}
+
+/* Status Dot Pulse */
+.status-dot.active {
+  animation: pulseRingSuccess 2s ease-in-out infinite;
+}
+
+/* Skeleton Loading Animation */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-md);
+}
+
+/* ============================================ */
+/* PROGRESS BAR ANIMATIONS */
+/* ============================================ */
+
+.progress-bar-fill {
+  transition: width 0.5s var(--ease-out);
+  position: relative;
+}
+
+.progress-bar-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+  animation: shimmer 2s infinite;
+}
+
+/* ============================================ */
+/* ANIMATED BORDERS */
+/* ============================================ */
+
+.card-animated-border::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  background: linear-gradient(
+    45deg,
+    #667eea,
+    #764ba2,
+    #38a169,
+    #667eea
+  );
+  background-size: 300% 300%;
+  border-radius: inherit;
+  z-index: -1;
+  animation: rotateBorder 6s ease infinite;
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.card-animated-border:hover::before {
+  opacity: 1;
+}
+
+/* ============================================ */
+/* MICRO-INTERACTIONS */
+/* ============================================ */
+
+/* Icon button hover */
+.btn-icon:hover {
+  transform: scale(1.1);
+  transition: transform var(--transition-fast);
+}
+
+.btn-icon:active {
+  transform: scale(0.95);
+}
+
+/* Badge hover */
+.badge:hover {
+  transform: scale(1.05);
+  transition: transform var(--transition-fast);
+}
+
+/* Pagination button hover */
+.pagination-btn:hover:not(:disabled),
+.pagination-page:hover:not(.active) {
+  transform: translateY(-2px);
+  transition: transform var(--transition-fast);
+}
+
+/* ============================================ */
+/* PAGE TRANSITION ANIMATIONS */
+/* ============================================ */
+
+.page-enter {
+  animation: fadeIn 0.3s var(--ease-out);
+}
+
+.page-exit {
+  animation: fadeOut 0.2s var(--ease-in);
+}
+
+/* ============================================ */
+/* NOTIFICATION ANIMATIONS */
+/* ============================================ */
+
+.notification-enter {
+  animation: slideInRight 0.3s var(--ease-out);
+}
+
+.notification-exit {
+  animation: slideInRight 0.2s var(--ease-in) reverse;
+}
+
+/* ============================================ */
+/* ERROR ANIMATIONS */
+/* ============================================ */
+
+.error-shake {
+  animation: shake 0.5s ease-in-out;
+}
+
+.error-message {
+  animation: slideDownFade 0.3s var(--ease-out);
+}
+
+/* ============================================ */
+/* SUCCESS ANIMATIONS */
+/* ============================================ */
+
+.success-message {
+  animation: slideDownFade 0.3s var(--ease-out);
+}
+
+.success-pulse {
+  animation: pulse 0.5s ease-out;
+}
+
+/* ============================================ */
+/* DROPDOWN ANIMATIONS */
+/* ============================================ */
+
+.dropdown-enter {
+  animation: slideDownFade 0.2s var(--ease-out);
+}
+
+.dropdown-exit {
+  animation: fadeOut 0.15s var(--ease-in);
+}
+
+/* ============================================ */
+/* COLLAPSE/EXPAND ANIMATIONS */
+/* ============================================ */
+
+.expand {
+  animation: expand 0.3s var(--ease-out);
+}
+
+.collapse {
+  animation: collapse 0.3s var(--ease-in);
+}
+
+/* ============================================ */
+/* ACCESSIBILITY - REDUCED MOTION */
+/* ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .recipe-card:hover::before,
+  .card:hover::before {
+    opacity: 0 !important;
+  }
+
+  .btn-primary:hover,
+  .card:hover,
+  .recipe-card:hover {
+    transform: none !important;
+  }
+}

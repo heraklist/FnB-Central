@@ -1,11 +1,27 @@
-import { useState, memo } from 'react';
+import { useState, memo, useMemo } from 'react';
+import IngredientCard from '../shared/IngredientCard';
+import { SkeletonCard } from '../shared/Skeleton';
 import { useIngredients } from '../../hooks/useIngredients';
 import { useToast } from '../Toast';
 import useUndo from '../../hooks/useUndo';
+import usePagination from '../../hooks/usePagination';
+import Pagination from '../shared/Pagination';
+import VirtualTable from '../shared/VirtualTable';
+import useVirtualScrolling from '../../hooks/useVirtualScrolling';
 import type { Ingredient, PriceHistory, PriceStats } from '../../types';
 import { INGREDIENT_CATEGORIES, UNITS } from '../../types';
 
 function IngredientsTab() {
+  // Βοηθητικό για ασφαλές number input με feedback
+  const safeNumberInput = (e: React.ChangeEvent<HTMLInputElement>, cb: (val: number) => void, opts?: { min?: number, max?: number, fallback?: number }) => {
+    const val = e.target.value === '' ? (opts?.fallback ?? 0) : Number(e.target.value);
+    if (e.target.value !== '' && (isNaN(val) || (opts?.min !== undefined && val < opts.min) || (opts?.max !== undefined && val > opts.max))) {
+      showToast('Παρακαλώ εισάγετε έγκυρο αριθμό', 'warning');
+      cb(opts?.fallback ?? 0);
+      return;
+    }
+    cb(val);
+  };
   const { ingredients, loading, error, createIngredient, updateIngredient, deleteIngredient, refresh } = useIngredients();
   const { showToast, showConfirm } = useToast();
   const { recordDelete, recordUpdate } = useUndo();
@@ -30,15 +46,82 @@ function IngredientsTab() {
   const [loadingHistory, setLoadingHistory] = useState(false);
 
   // Filter ingredients
-  const filteredIngredients = ingredients.filter(ing => {
-    const matchesSearch = searchQuery === '' || 
-      ing.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (ing.supplier && ing.supplier.toLowerCase().includes(searchQuery.toLowerCase()));
-    
-    const matchesCategory = filterCategory === '' || ing.category === filterCategory;
-    
-    return matchesSearch && matchesCategory;
+  const filteredIngredients = useMemo(() => {
+    return ingredients.filter(ing => {
+      const matchesSearch = searchQuery === '' || 
+        ing.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (ing.supplier && ing.supplier.toLowerCase().includes(searchQuery.toLowerCase()));
+      const matchesCategory = filterCategory === '' || ing.category === filterCategory;
+      return matchesSearch && matchesCategory;
+    });
+  }, [ingredients, searchQuery, filterCategory]);
+
+
+  // Pagination hook
+  const {
+    currentPageData: paginatedIngredients,
+    currentPage,
+    totalPages,
+    pageSize,
+    pageSizeOptions,
+    rangeDisplay,
+    isFirstPage,
+    isLastPage,
+    goToPage,
+    setPageSize,
+  } = usePagination(filteredIngredients, {
+    initialPageSize: 20,
+    pageSizeOptions: [10, 20, 50, 100],
   });
+
+  // Virtual scrolling
+  const { shouldVirtualize } = useVirtualScrolling(filteredIngredients.length);
+
+  // VirtualTable columns
+  const columns = [
+    {
+      key: 'name',
+      header: 'Όνομα',
+      render: (ing: Ingredient) => ing.name,
+    },
+    {
+      key: 'category',
+      header: 'Κατηγορία',
+      render: (ing: Ingredient) => ing.category,
+    },
+    {
+      key: 'price',
+      header: 'Τιμή',
+      render: (ing: Ingredient) => `${ing.price.toFixed(2)} €`,
+    },
+    {
+      key: 'unit',
+      header: 'Μονάδα',
+      render: (ing: Ingredient) => ing.unit,
+    },
+    {
+      key: 'waste_percent',
+      header: 'Απώλεια',
+      render: (ing: Ingredient) => `${ing.waste_percent}%`,
+    },
+    {
+      key: 'supplier',
+      header: 'Προμηθευτής',
+      render: (ing: Ingredient) => ing.supplier || '-',
+    },
+    {
+      key: 'actions',
+      header: 'Ενέργειες',
+      render: (ing: Ingredient) => (
+        <div className="action-buttons">
+          <button className="btn-icon history" onClick={() => openPriceHistory(ing)} title="Ιστορικό Τιμών">📈</button>
+          <button className="btn-icon edit" onClick={() => handleEdit(ing)}>✏️</button>
+          <button className="btn-icon delete" onClick={() => handleDelete(ing.id!)}>🗑️</button>
+        </div>
+      ),
+      cellStyle: { minWidth: 120 },
+    },
+  ];
 
   // Get unique categories from ingredients
   const categories = [...new Set(ingredients.map(ing => ing.category))].sort();
@@ -93,6 +176,14 @@ function IngredientsTab() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Validate waste_percent upper bound
+    if (
+      typeof formData.waste_percent === 'number' &&
+      (formData.waste_percent < 0 || formData.waste_percent > 100)
+    ) {
+      showToast('Το πεδίο "Απώλεια %" πρέπει να είναι μεταξύ 0 και 100.', 'warning');
+      return;
+    }
     try {
       if (editingId) {
         const previousState = ingredients.find(i => i.id === editingId);
@@ -171,8 +262,9 @@ function IngredientsTab() {
           
           <div className="form-row">
             <div className="form-group" style={{ flex: 2 }}>
-              <label>Όνομα:</label>
+              <label htmlFor="ing-name">Όνομα:</label>
               <input
+                id="ing-name"
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -194,13 +286,14 @@ function IngredientsTab() {
 
           <div className="form-row">
             <div className="form-group">
-              <label>Τιμή (€):</label>
+              <label htmlFor="ing-price">Τιμή (€):</label>
               <input
+                id="ing-price"
                 type="number"
                 step="0.01"
                 min="0"
                 value={formData.price}
-                onChange={(e) => setFormData({ ...formData, price: parseFloat(e.target.value) || 0 })}
+                onChange={(e) => safeNumberInput(e, v => setFormData({ ...formData, price: v }), { min: 0, fallback: 0 })}
               />
             </div>
             <div className="form-group">
@@ -222,7 +315,7 @@ function IngredientsTab() {
                 min="0"
                 max="100"
                 value={formData.waste_percent}
-                onChange={(e) => setFormData({ ...formData, waste_percent: parseFloat(e.target.value) || 0 })}
+                onChange={(e) => safeNumberInput(e, v => setFormData({ ...formData, waste_percent: v }), { min: 0, max: 100, fallback: 0 })}
               />
             </div>
           </div>
@@ -255,50 +348,51 @@ function IngredientsTab() {
         </form>
       )}
 
-      {loading && <p className="loading">Φόρτωση...</p>}
+      {loading && <SkeletonCard count={8} />}
       {error && <p className="error">Σφάλμα: {error}</p>}
 
-      <table>
-        <thead>
-          <tr>
-            <th>Όνομα</th>
-            <th>Κατηγορία</th>
-            <th>Τιμή</th>
-            <th>Μονάδα</th>
-            <th>Απώλεια</th>
-            <th>Προμηθευτής</th>
-            <th>Ενέργειες</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filteredIngredients.map((ing) => (
-            <tr key={ing.id}>
-              <td>{ing.name}</td>
-              <td>{ing.category}</td>
-              <td>{ing.price.toFixed(2)} €</td>
-              <td>{ing.unit}</td>
-              <td>{ing.waste_percent}%</td>
-              <td>{ing.supplier || '-'}</td>
-              <td>
-                <div className="action-buttons">
-                  <button className="btn-icon history" onClick={() => openPriceHistory(ing)} title="Ιστορικό Τιμών">📈</button>
-                  <button className="btn-icon edit" onClick={() => handleEdit(ing)}>✏️</button>
-                  <button className="btn-icon delete" onClick={() => handleDelete(ing.id!)}>🗑️</button>
-                </div>
-              </td>
-            </tr>
+      {shouldVirtualize ? (
+        <VirtualTable
+          items={filteredIngredients}
+          columns={columns}
+          rowHeight={48}
+          headerHeight={48}
+          className="virtual-table-ingredients"
+        />
+      ) : (
+        <div className="ingredients-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          {paginatedIngredients.map((ing) => (
+            <IngredientCard
+              key={ing.id}
+              ingredient={ing}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+            />
           ))}
           {filteredIngredients.length === 0 && !loading && (
-            <tr>
-              <td colSpan={7}>
-                {searchQuery || filterCategory 
-                  ? 'Δεν βρέθηκαν υλικά με αυτά τα κριτήρια' 
-                  : 'Δεν υπάρχουν υλικά. Προσθέστε το πρώτο!'}
-              </td>
-            </tr>
+            <div className="no-data col-span-full">
+              {searchQuery || filterCategory 
+                ? 'Δεν βρέθηκαν υλικά με αυτά τα κριτήρια' 
+                : 'Δεν υπάρχουν υλικά. Προσθέστε το πρώτο!'}
+            </div>
           )}
-        </tbody>
-      </table>
+        </div>
+      )}
+
+      {/* Pagination */}
+      {filteredIngredients.length > 0 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          pageSize={pageSize}
+          pageSizeOptions={pageSizeOptions}
+          rangeDisplay={rangeDisplay}
+          isFirstPage={isFirstPage}
+          isLastPage={isLastPage}
+          onPageChange={goToPage}
+          onPageSizeChange={setPageSize}
+        />
+      )}
 
       {/* Price History Modal */}
       {priceHistoryModal && (
