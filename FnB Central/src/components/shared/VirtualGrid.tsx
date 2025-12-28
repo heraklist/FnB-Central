@@ -49,11 +49,7 @@ export function VirtualGrid<T>({
   return (
     <div
       ref={parentRef}
-      className={`virtual-grid-container ${className}`}
-      style={{
-        height: '100%',
-        overflow: 'auto',
-      }}
+      className={`virtual-grid-container h-full overflow-auto ${className}`}
     >
       <div
         style={{

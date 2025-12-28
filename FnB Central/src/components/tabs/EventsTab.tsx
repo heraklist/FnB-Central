@@ -1,3 +1,4 @@
+import { SkeletonCard } from '../shared/Skeleton';
 import { useState, memo, useMemo } from 'react';
 import { useEvents } from '../../hooks/useEvents';
 import { useRecipes } from '../../hooks/useRecipes';
@@ -700,7 +701,7 @@ function EventsTab() {
         </form>
       )}
 
-      {loading && <p className="loading">Φόρτωση events...</p>}
+      {loading && <SkeletonCard count={4} />}
       {error && <p className="error">Σφάλμα: {error}</p>}
 
       {/* Calendar View */}

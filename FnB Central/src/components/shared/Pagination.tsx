@@ -94,6 +94,7 @@ const Pagination = memo(function Pagination({
             id="pageSize"
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
+            className="px-2 py-2 rounded border border-divider bg-surface text-primary-900 transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
           >
             {pageSizeOptions.map((size) => (
               <option key={size} value={size}>

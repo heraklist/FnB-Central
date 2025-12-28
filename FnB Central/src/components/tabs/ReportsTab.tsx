@@ -1,3 +1,4 @@
+import { SkeletonText } from '../shared/Skeleton';
 import { useState, memo } from 'react';
 import { useEvents } from '../../hooks/useEvents';
 import { useRecipes } from '../../hooks/useRecipes';
@@ -10,7 +11,7 @@ import {
 } from '../../lib/costCalculations';
 
 function ReportsTab() {
-  const { events } = useEvents();
+  const { events, loading } = useEvents();
   const { recipes } = useRecipes();
   const { ingredients } = useIngredients();
   const { settings } = useSettings();
@@ -166,12 +167,13 @@ function ReportsTab() {
   const quarterNames = ['Ιαν-Μαρ', 'Απρ-Ιουν', 'Ιουλ-Σεπ', 'Οκτ-Δεκ'];
 
   return (
-    <div className="reports-tab">
+    <div className="reports-container">
+      {loading && <SkeletonText lines={10} />}
       <h2 className="section-title">📊 Αναφορές & Στατιστικά</h2>
 
-      {/* Period Selector */}
-      <div className="report-filters">
-        <div className="filter-group">
+      {/* Period Selectors */}
+      <div className="period-selectors">
+        <div>
           <label>Περίοδος:</label>
           <select value={period} onChange={(e) => setPeriod(e.target.value as 'month' | 'quarter' | 'year')}>
             <option value="month">Μήνας</option>
@@ -179,8 +181,7 @@ function ReportsTab() {
             <option value="year">Έτος</option>
           </select>
         </div>
-
-        <div className="filter-group">
+        <div>
           <label>Έτος:</label>
           <select value={selectedYear} onChange={(e) => setSelectedYear(parseInt(e.target.value))}>
             {eventYears.length === 0 ? (
@@ -192,9 +193,8 @@ function ReportsTab() {
             )}
           </select>
         </div>
-
         {period === 'month' && (
-          <div className="filter-group">
+          <div>
             <label>Μήνας:</label>
             <select value={selectedMonth} onChange={(e) => setSelectedMonth(parseInt(e.target.value))}>
               {monthNames.map((name, idx) => (
@@ -203,9 +203,8 @@ function ReportsTab() {
             </select>
           </div>
         )}
-
         {period === 'quarter' && (
-          <div className="filter-group">
+          <div>
             <label>Τρίμηνο:</label>
             <select value={Math.floor(selectedMonth / 3) * 3} onChange={(e) => setSelectedMonth(parseInt(e.target.value))}>
               {quarterNames.map((name, idx) => (
@@ -216,71 +215,55 @@ function ReportsTab() {
         )}
       </div>
 
-      {/* KPI Cards */}
-      <div className="kpi-grid">
-        <div className="kpi-card">
-          <div className="kpi-icon">📅</div>
-          <div className="kpi-content">
-            <div className="kpi-value">{totalEvents}</div>
-            <div className="kpi-label">Συνολικά Events</div>
-          </div>
+      {/* Stats Row */}
+      <div className="stats-row">
+        <div className="stat-card blue">
+          <span className="icon">📅</span>
+          <span className="number">{totalEvents}</span>
+          <span className="label">Συνολικά Events</span>
         </div>
-
-        <div className="kpi-card success">
-          <div className="kpi-icon">✅</div>
-          <div className="kpi-content">
-            <div className="kpi-value">{completedEvents}</div>
-            <div className="kpi-label">Ολοκληρωμένα</div>
-          </div>
+        <div className="stat-card green">
+          <span className="icon">✅</span>
+          <span className="number">{completedEvents}</span>
+          <span className="label">Ολοκληρωμένα</span>
         </div>
-
-        <div className="kpi-card warning">
-          <div className="kpi-icon">⏳</div>
-          <div className="kpi-content">
-            <div className="kpi-value">{confirmedEvents}</div>
-            <div className="kpi-label">Επιβεβαιωμένα</div>
-          </div>
+        <div className="stat-card yellow">
+          <span className="icon">⏳</span>
+          <span className="number">{confirmedEvents}</span>
+          <span className="label">Επιβεβαιωμένα</span>
         </div>
-
-        <div className="kpi-card danger">
-          <div className="kpi-icon">❌</div>
-          <div className="kpi-content">
-            <div className="kpi-value">{cancelledEvents}</div>
-            <div className="kpi-label">Ακυρωμένα</div>
-          </div>
+        <div className="stat-card red">
+          <span className="icon">❌</span>
+          <span className="number">{cancelledEvents}</span>
+          <span className="label">Ακυρωμένα</span>
         </div>
       </div>
 
-      {/* Financial Stats */}
-      <div className="report-section">
-        <h3>💰 Οικονομικά Στοιχεία</h3>
-        <div className="financial-grid">
-          <div className="financial-card revenue">
-            <div className="financial-label">Συνολικά Έσοδα</div>
-            <div className="financial-value">{totalRevenue.toFixed(2)} €</div>
-          </div>
-          <div className="financial-card cost">
-            <div className="financial-label">Συνολικό Κόστος</div>
-            <div className="financial-value">{totalCost.toFixed(2)} €</div>
-          </div>
-          <div className="financial-card profit">
-            <div className="financial-label">Καθαρό Κέρδος</div>
-            <div className="financial-value">{profit.toFixed(2)} €</div>
-          </div>
-          <div className="financial-card margin">
-            <div className="financial-label">Περιθώριο Κέρδους</div>
-            <div className="financial-value">{profitMargin.toFixed(1)}%</div>
-          </div>
-          <div className="financial-card guests">
-            <div className="financial-label">Συνολικοί Καλεσμένοι</div>
-            <div className="financial-value">{totalGuests}</div>
-          </div>
-          <div className="financial-card avg">
-            <div className="financial-label">Μέσος Όρος / Event</div>
-            <div className="financial-value">
-              {totalEvents > 0 ? (totalRevenue / totalEvents).toFixed(2) : '0.00'} €
-            </div>
-          </div>
+      {/* Financial Row */}
+      <div className="financial-row">
+        <div className="stat-card green">
+          <span className="label">Συνολικά Έσοδα</span>
+          <span className="number">{totalRevenue.toFixed(2)} €</span>
+        </div>
+        <div className="stat-card red">
+          <span className="label">Συνολικό Κόστος</span>
+          <span className="number">{totalCost.toFixed(2)} €</span>
+        </div>
+        <div className="stat-card yellow">
+          <span className="label">Καθαρό Κέρδος</span>
+          <span className="number">{profit.toFixed(2)} €</span>
+        </div>
+        <div className="stat-card purple">
+          <span className="label">Περιθώριο Κέρδους</span>
+          <span className="number">{profitMargin.toFixed(1)}%</span>
+        </div>
+        <div className="stat-card cyan">
+          <span className="label">Συνολικοί Καλεσμένοι</span>
+          <span className="number">{totalGuests}</span>
+        </div>
+        <div className="stat-card blue">
+          <span className="label">Μέσος Όρος / Event</span>
+          <span className="number">{totalEvents > 0 ? (totalRevenue / totalEvents).toFixed(2) : '0.00'} €</span>
         </div>
       </div>
 

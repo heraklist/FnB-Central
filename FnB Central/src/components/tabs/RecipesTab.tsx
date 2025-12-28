@@ -1,23 +1,25 @@
 
 import { useState, memo, useMemo } from 'react';
+import RecipeCard from '../shared/RecipeCard';
+import { SkeletonCard } from '../shared/Skeleton';
 import usePagination from '../../hooks/usePagination';
 import Pagination from '../shared/Pagination';
 import VirtualGrid from '../shared/VirtualGrid';
 import useVirtualScrolling from '../../hooks/useVirtualScrolling';
 import { useRecipes } from '../../hooks/useRecipes';
 import { useIngredients } from '../../hooks/useIngredients';
-import { useSettings } from '../../hooks/useSettings';
+
 import { useToast } from '../Toast';
 import useUndo from '../../hooks/useUndo';
 import type { Recipe, RecipeIngredient } from '../../types';
 import { RECIPE_CATEGORIES, UNITS } from '../../types';
-import { calculateRecipeCosts } from '../../lib/costCalculations';
+
 
 function RecipesTab() {
   // Προσθήκη duplicateRecipe, scaleRecipe από το useRecipes
   const { recipes, loading, error, createRecipe, updateRecipe, deleteRecipe, refresh } = useRecipes();
   const { ingredients } = useIngredients();
-  const { settings } = useSettings();
+  // const { settings } = useSettings();
   const { showToast, showConfirm } = useToast();
   const { recordDelete, recordUpdate } = useUndo();
   
@@ -222,26 +224,7 @@ function RecipesTab() {
     }
   };
 
-  // ΔΙΟΡΘΩΣΗ: Type safety για τα κόστη ανάλογα με το mode
-  const renderCostBreakdown = (recipe: Recipe) => {
-    const costs = calculateRecipeCosts(recipe, ingredients, settings);
-    if (!costs || !settings) return null;
-    // Catering/PrivateChef: έχουν totalIngredientCost
-    if ('totalIngredientCost' in costs && typeof costs.totalIngredientCost === 'number') {
-      return (
-        <div className="cost-summary">
-          <div>Κόστος Υλικών: {costs.totalIngredientCost.toFixed(2)}€</div>
-          {'suggestedPrice' in costs && typeof costs.suggestedPrice === 'number' && settings.mode === 'restaurant' && (
-            <div className="suggested-price">Προτεινόμενη: {costs.suggestedPrice.toFixed(2)}€</div>
-          )}
-          {'cateringPrice' in costs && typeof costs.cateringPrice === 'number' && settings.mode === 'catering' && (
-            <div className="catering-price">Catering: {costs.cateringPrice.toFixed(2)}€</div>
-          )}
-        </div>
-      );
-    }
-    return null;
-  };
+  // (Unused) renderCostBreakdown function removed to fix TS error
 
 
   // (Διαγράφω τις διπλές δηλώσεις των handlers εδώ)
@@ -393,7 +376,7 @@ function RecipesTab() {
         </form>
       )}
 
-      {loading && <p className="loading">Φόρτωση...</p>}
+      {loading && <SkeletonCard count={6} />}
       {error && <p className="error">Σφάλμα: {error}</p>}
 
       {/* Render recipes grid or virtual grid */}
@@ -402,34 +385,14 @@ function RecipesTab() {
         const cardHeight = 320;
         const gap = 24;
         const renderItem = (recipe: Recipe) => (
-          <div key={recipe.id} className={`recipe-card card mode-${settings?.mode || 'restaurant'}`}>
-            <div className="recipe-header">
-              <h3>{recipe.name}</h3>
-              <span className="category-badge">{recipe.category}</span>
-            </div>
-            <div className="recipe-meta">
-              <span>🍽️ {recipe.servings} μερίδες</span>
-              <span>⏱️ {recipe.prep_time_minutes} λεπτά</span>
-            </div>
-            <div className="recipe-ingredients">
-              <strong>Υλικά:</strong>
-              <ul>
-                {recipe.ingredients.slice(0, 4).map((ri, i) => (
-                  <li key={i}>{ri.ingredient_name} - {ri.quantity} {ri.unit}</li>
-                ))}
-                {recipe.ingredients.length > 4 && <li className="more">+{recipe.ingredients.length - 4} ακόμα...</li>}
-              </ul>
-            </div>
-            <div className="recipe-costs">
-              {renderCostBreakdown(recipe)}
-            </div>
-            <div className="card-actions">
-              <button className="btn-icon scale" onClick={() => openScaleModal(recipe)} title="Κλιμάκωση">⚖️</button>
-              <button className="btn-icon copy" onClick={() => handleDuplicate(recipe.id!)} title="Αντιγραφή">📋</button>
-              <button className="btn-secondary" onClick={() => handleEdit(recipe)}>✏️ Επεξεργασία</button>
-              <button className="btn-danger" onClick={() => handleDelete(recipe.id!)}>🗑️</button>
-            </div>
-          </div>
+          <RecipeCard
+            key={recipe.id}
+            recipe={recipe}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            onDuplicate={handleDuplicate}
+            onScale={openScaleModal}
+          />
         );
 
         if (shouldVirtualize) {

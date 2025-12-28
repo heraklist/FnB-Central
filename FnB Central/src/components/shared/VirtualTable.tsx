@@ -52,10 +52,9 @@ export function VirtualTable<T>({
         {columns.map((col) => (
           <div
             key={col.key}
-            className="virtual-table-header-cell"
+            className={`virtual-table-header-cell ${col.width ? '' : 'flex-1'}`}
             style={{
               width: col.width,
-              flex: col.width ? 'none' : 1,
               ...col.headerStyle,
             }}
           >

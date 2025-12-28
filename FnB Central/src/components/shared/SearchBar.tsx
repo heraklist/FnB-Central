@@ -1,3 +1,5 @@
+import React from 'react';
+
 interface FilterOption {
   value: string;
   label: string;
@@ -18,51 +20,35 @@ interface SearchBarProps {
  * Reusable SearchBar component with optional filtering
  * Provides search input with clear button and optional filter dropdown
  */
-export default function SearchBar({
+const SearchBar: React.FC<SearchBarProps> = ({
   searchQuery,
   onSearchChange,
-  placeholder = 'Αναζήτηση...',
+  placeholder,
   filterValue,
   onFilterChange,
   filterOptions,
-  filterPlaceholder = 'Φίλτρο',
+  filterPlaceholder,
   resultsCount,
-}: SearchBarProps) {
+}) => {
   return (
-    <div className="search-bar" style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginBottom: '1rem' }}>
+    <div className="search-bar flex gap-4 items-center mb-5">
       {/* Search input */}
-      <div className="search-input-wrapper" style={{ flex: 1, position: 'relative', display: 'flex', alignItems: 'center' }}>
-        <span className="search-icon" style={{ position: 'absolute', left: '0.75rem', color: '#999' }}>🔍</span>
+      <div className="search-input-wrapper flex-1 relative flex items-center">
+        <span className="search-icon absolute left-3 text-tertiary">🔍</span>
         <input
           type="text"
           placeholder={placeholder}
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="search-input"
-          style={{
-            width: '100%',
-            paddingLeft: '2.5rem',
-            paddingRight: searchQuery ? '2.5rem' : '0.75rem',
-            padding: searchQuery ? '0.5rem 2.5rem 0.5rem 2.5rem' : '0.5rem 0.75rem 0.5rem 2.5rem',
-          }}
+          className="search-input w-full pl-10 pr-10 py-2 rounded border border-divider bg-surface text-primary-900 transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
         />
         {searchQuery && (
           <button
             onClick={() => onSearchChange('')}
-            className="clear-search"
-            style={{
-              position: 'absolute',
-              right: '0.75rem',
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              fontSize: '1.2rem',
-              color: '#999',
-              padding: '0.25rem',
-            }}
-            title="Διαγραφή"
+            className="clear-search absolute right-3 bg-none border-0 cursor-pointer text-lg text-tertiary p-0"
+            aria-label="Καθαρισμός"
           >
-            ✕
+            ×
           </button>
         )}
       </div>
@@ -72,8 +58,7 @@ export default function SearchBar({
         <select
           value={filterValue || ''}
           onChange={(e) => onFilterChange(e.target.value)}
-          className="filter-select"
-          style={{ padding: '0.5rem', borderRadius: '4px', border: '1px solid #ddd' }}
+          className="filter-select px-2 py-2 rounded border border-divider bg-surface text-primary-900 transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
         >
           <option value="">{filterPlaceholder}</option>
           {filterOptions.map((option) => (
@@ -92,4 +77,6 @@ export default function SearchBar({
       )}
     </div>
   );
-}
+};
+
+export default SearchBar;

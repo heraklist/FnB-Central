@@ -40,11 +40,7 @@ export function VirtualList<T>({
   return (
     <div
       ref={parentRef}
-      className={`virtual-list-container ${className}`}
-      style={{
-        height: '100%',
-        overflow: 'auto',
-      }}
+      className={`virtual-list-container h-full overflow-auto ${className}`}
     >
       <div
         style={{

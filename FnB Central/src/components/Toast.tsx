@@ -100,9 +100,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       
       {/* Toast Container */}
-      <div className="toast-container">
+      <div className="toast-container" aria-live="polite">
         {toasts.map(toast => (
-          <div key={toast.id} className={`toast toast-${toast.type}`}>
+          <div
+            key={toast.id}
+            className={`toast toast-${toast.type} animate-slide-in-right bg-surface shadow-md rounded-lg flex items-center gap-3 px-4 py-3 mb-3 transition-all`}
+            style={{ boxShadow: 'var(--shadow-md)' }}
+          >
             <span className="toast-icon">
               {toast.type === 'success' && '✅'}
               {toast.type === 'error' && '❌'}
@@ -110,18 +114,19 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               {toast.type === 'info' && 'ℹ️'}
               {toast.type === 'undo' && '🗑️'}
             </span>
-            <span className="toast-message">{toast.message}</span>
+            <span className="toast-message flex-1">{toast.message}</span>
             {toast.type === 'undo' && toast.onUndo && (
               <button 
-                className="toast-undo-btn"
+                className="toast-undo-btn btn-secondary"
                 onClick={() => handleUndo(toast)}
               >
                 ↩️ {toast.undoLabel}
               </button>
             )}
             <button 
-              className="toast-close-btn"
+              className="toast-close-btn btn-icon"
               onClick={() => removeToast(toast.id)}
+              aria-label="Κλείσιμο"
             >
               ✕
             </button>

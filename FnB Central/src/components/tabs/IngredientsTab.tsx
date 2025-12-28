@@ -1,4 +1,6 @@
 import { useState, memo, useMemo } from 'react';
+import IngredientCard from '../shared/IngredientCard';
+import { SkeletonCard } from '../shared/Skeleton';
 import { useIngredients } from '../../hooks/useIngredients';
 import { useToast } from '../Toast';
 import useUndo from '../../hooks/useUndo';
@@ -346,7 +348,7 @@ function IngredientsTab() {
         </form>
       )}
 
-      {loading && <p className="loading">Φόρτωση...</p>}
+      {loading && <SkeletonCard count={8} />}
       {error && <p className="error">Σφάλμα: {error}</p>}
 
       {shouldVirtualize ? (
@@ -358,47 +360,23 @@ function IngredientsTab() {
           className="virtual-table-ingredients"
         />
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Όνομα</th>
-              <th>Κατηγορία</th>
-              <th>Τιμή</th>
-              <th>Μονάδα</th>
-              <th>Απώλεια</th>
-              <th>Προμηθευτής</th>
-              <th>Ενέργειες</th>
-            </tr>
-          </thead>
-          <tbody>
-            {paginatedIngredients.map((ing) => (
-              <tr key={ing.id}>
-                <td>{ing.name}</td>
-                <td>{ing.category}</td>
-                <td>{ing.price.toFixed(2)} €</td>
-                <td>{ing.unit}</td>
-                <td>{ing.waste_percent}%</td>
-                <td>{ing.supplier || '-'}</td>
-                <td>
-                  <div className="action-buttons">
-                    <button className="btn-icon history" onClick={() => openPriceHistory(ing)} title="Ιστορικό Τιμών">📈</button>
-                    <button className="btn-icon edit" onClick={() => handleEdit(ing)} aria-label="Επεξεργασία">✏️</button>
-                    <button className="btn-icon delete" onClick={() => handleDelete(ing.id!)} aria-label="Διαγραφή">🗑️</button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-            {filteredIngredients.length === 0 && !loading && (
-              <tr>
-                <td colSpan={7}>
-                  {searchQuery || filterCategory 
-                    ? 'Δεν βρέθηκαν υλικά με αυτά τα κριτήρια' 
-                    : 'Δεν υπάρχουν υλικά. Προσθέστε το πρώτο!'}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+        <div className="ingredients-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          {paginatedIngredients.map((ing) => (
+            <IngredientCard
+              key={ing.id}
+              ingredient={ing}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+            />
+          ))}
+          {filteredIngredients.length === 0 && !loading && (
+            <div className="no-data col-span-full">
+              {searchQuery || filterCategory 
+                ? 'Δεν βρέθηκαν υλικά με αυτά τα κριτήρια' 
+                : 'Δεν υπάρχουν υλικά. Προσθέστε το πρώτο!'}
+            </div>
+          )}
+        </div>
       )}
 
       {/* Pagination */}

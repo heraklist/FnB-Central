@@ -1,1 +1,129 @@
+/* ...existing code... */
+/* Horizontal Tabs Styling */
+.tabs-nav {
+	display: flex;
+	gap: var(--space-2);
+	background: var(--bg-dark);
+	padding: var(--space-2);
+	border-radius: var(--radius-lg);
+	margin-bottom: var(--space-4);
+}
+
+.tab-button {
+	padding: var(--space-2) var(--space-4);
+	background: transparent;
+	border: none;
+	color: var(--text-secondary);
+	border-radius: var(--radius-md);
+	cursor: pointer;
+	transition: all var(--transition-fast);
+}
+
+.tab-button:hover {
+	background: var(--bg-medium);
+	color: var(--text-primary);
+}
+
+.tab-button.active {
+	background: var(--gradient-primary);
+	color: white;
+}
+html, body, #root {
+	background: var(--bg-darkest);
+	color: var(--text-primary);
+	min-height: 100vh;
+	margin: 0;
+}
+
+
+
+/* ============================================ */
+/* INDEX.CSS - FnB Cost Calculator             */
+/* Import order is IMPORTANT!                  */
+/* ============================================ */
+
+/* 1. Tailwind Base */
 @import "tailwindcss";
+
+/* 2. Design System (CSS Variables) */
+@import "./styles/design-system.css";
+
+/* 3. Utilities */
+@import "./styles/utilities.css";
+
+/* 4. Animations */
+@import "./styles/animations.css";
+
+/* 5. Component Styles */
+@import "./styles/skeleton.css";
+
+/* 6. Accessibility */
+@import "./styles/accessibility.css";
+
+/* 7. Effects */
+@import "./styles/effects.css";
+
+/* 8. Responsive */
+@import "./styles/responsive.css";
+
+/* 9. Print */
+@import "./styles/print.css";
+
+/* ============================================ */
+/* GLOBAL OVERRIDES                            */
+/* ============================================ */
+
+/* Skip Link - Hidden by default, visible on focus */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  z-index: 9999;
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  width: auto;
+  height: auto;
+  padding: var(--space-3) var(--space-5);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+}
+
+/* Horizontal Tabs Styling */
+.tabs-nav {
+  display: flex;
+  gap: var(--space-2);
+  background: var(--bg-dark);
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--space-4);
+}
+
+.tab-button {
+  padding: var(--space-2) var(--space-4);
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.tab-button:hover {
+  background: var(--bg-medium);
+  color: var(--text-primary);
+}
+
+.tab-button.active {
+  background: var(--gradient-primary);
+  color: white;
+}
